@@ -37,7 +37,7 @@ const EVENTS = [
   // Hadean and Archean
   { id: 'earth', name: 'Earth forms', ago: 4.54e9, err: 5e7, cat: 'earth', note: 'Dust and rock left over from the birth of the Sun clump together into a planet.' },
   { id: 'moon', name: 'The Moon forms', ago: 4.5e9, err: 5e7, cat: 'earth', note: 'A Mars-sized body most likely strikes the young Earth, and the debris gathers into the Moon.' },
-  { id: 'zircon', name: 'Oldest surviving crystals', ago: 4.374e9, err: 6e6, cat: 'earth', note: 'Zircon grains from Jack Hills in Australia are the oldest known pieces of Earth.' },
+  { id: 'zircon', name: 'Oldest surviving crystals', ago: 4.4e9, err: 3e7, cat: 'earth', note: 'Zircon grains from Jack Hills in Australia are the oldest known pieces of Earth.' },
   { id: 'firstlife', name: 'First clear signs of life', ago: 3.48e9, err: 1e7, cat: 'life', note: 'Microbes build layered mounds in what is now Western Australia. Claims of older life, 3.7 billion years or more, are disputed.' },
 
   // Proterozoic
@@ -49,7 +49,7 @@ const EVENTS = [
   // Paleozoic
   { id: 'cambrian', name: 'Cambrian explosion', ago: 538.8e6, err: 6e5, cat: 'life', note: 'Most major animal groups appear in the fossil record within a few tens of millions of years.' },
   { id: 'landplants', name: 'Plants move onto land', ago: 470e6, err: 1e7, cat: 'life', note: 'Small moss-like plants spread over bare rock, leaving fossil spores behind.' },
-  { id: 'ordovician', name: 'First great mass extinction', ago: 445e6, err: 1e6, cat: 'life', note: 'A sudden ice age at the end of the Ordovician wipes out roughly 85% of species.' },
+  { id: 'ordovician', name: 'First great mass extinction', ago: 445e6, err: 1e6, cat: 'life', note: 'A sudden ice age at the end of the Ordovician wipes out an estimated 70 to 85% of sea species.' },
   { id: 'tiktaalik', name: 'Fish begin to leave the water', ago: 375e6, err: 3e6, cat: 'life', note: 'Tiktaalik has gills and scales, but also a neck and fins with wrist-like bones.' },
   { id: 'devonian', name: 'Late Devonian extinction', ago: 372e6, err: 1e6, cat: 'life', note: 'Oceans lose oxygen in repeated pulses, and most reef life collapses.' },
   { id: 'pangaea', name: 'Pangaea comes together', ago: 335e6, err: 1e7, cat: 'earth', note: 'The continents join into a single landmass.' },
@@ -59,36 +59,36 @@ const EVENTS = [
   { id: 'dinosaurs', name: 'First dinosaurs', ago: 233e6, err: 3e6, cat: 'life', note: 'The oldest well-dated dinosaurs, found in Argentina and Brazil, are mostly small and walk on two legs.' },
   { id: 'triassic', name: 'End-Triassic extinction', ago: 201.4e6, err: 2e5, cat: 'life', note: 'Eruptions as Pangaea splits clear away rivals, and dinosaurs come to dominate the land.' },
   { id: 'birds', name: 'Archaeopteryx, an early bird', ago: 150e6, err: 2e6, cat: 'life', note: 'A feathered animal with teeth and a long bony tail links dinosaurs to birds.' },
-  { id: 'flowers', name: 'Flowering plants spread', ago: 130e6, err: 5e6, cat: 'life', note: 'Flowers appear in the fossil record and go on to reshape life on land.' },
+  { id: 'flowers', name: 'First flowering plants', ago: 135e6, err: 5e6, cat: 'life', note: 'The oldest widely accepted flower pollen dates from this time. Flowering plants go on to reshape life on land.' },
   { id: 'trex', name: 'Tyrannosaurus rex appears', ago: 68e6, err: 1e6, cat: 'life', note: 'It lives closer in time to us than to the first dinosaurs.' },
   { id: 'dinoend', name: 'Dinosaurs die out', ago: 66.04e6, err: 1e4, cat: 'life', note: 'An asteroid about 10 km wide hits Chicxulub, Mexico. Around three quarters of species vanish; birds are the dinosaurs that survive.' },
 
   // Cenozoic
-  { id: 'petm', name: 'Sudden global warming', ago: 56e6, err: 1e5, cat: 'earth', note: 'A burst of carbon warms the planet by about 5 °C within a few thousand years.' },
-  { id: 'himalaya', name: 'India collides with Asia', ago: 50e6, err: 1e7, cat: 'earth', note: 'The collision starts to raise the Himalayas, which are still rising. Estimates of when it began vary widely.' },
-  { id: 'split', name: 'Human and chimp lines split', ago: 6.5e6, err: 1e6, cat: 'human', note: 'The last common ancestor of humans and chimpanzees lives in Africa.' },
+  { id: 'petm', name: 'Sudden global warming', ago: 56e6, err: 1e5, cat: 'earth', note: 'A burst of carbon warms the planet by 5 to 8 °C. The heat lasts about 200,000 years.' },
+  { id: 'himalaya', name: 'India collides with Asia', ago: 55e6, err: 5e6, cat: 'earth', note: 'The collision starts to raise the Himalayas, which are still rising. Most estimates of when it began fall between 60 and 50 million years ago.' },
+  { id: 'split', name: 'Human and chimp lines split', ago: 6.5e6, err: 1.5e6, cat: 'human', note: 'The last common ancestor of humans and chimpanzees most likely lives in Africa. Recent genetic estimates run from 5.5 to 8 million years ago.' },
   { id: 'tools', name: 'Oldest known stone tools', ago: 3.3e6, err: 1e5, cat: 'human', note: 'Flaked stones at Lomekwi, Kenya, are older than any known member of our own genus.' },
   { id: 'lucy', name: 'Lucy walks upright', ago: 3.18e6, err: 1e4, cat: 'human', note: 'Her skeleton, found in Ethiopia in 1974, shows upright walking came long before big brains.' },
   { id: 'iceage', name: 'The Ice Age begins', ago: 2.58e6, err: 1e4, cat: 'earth', note: 'Ice sheets start to advance and retreat across the northern continents.' },
-  { id: 'fire', name: 'Early use of fire', ago: 1e6, err: 1e5, cat: 'human', note: 'Burnt bone and plant ash lie deep inside Wonderwerk Cave, South Africa.' },
+  { id: 'fire', name: 'Early use of fire', ago: 1.7e6, err: 3e5, cat: 'human', note: 'Burnt bones deep inside Wonderwerk Cave, South Africa, are between 1.07 and 1.79 million years old. Early humans may have carried fire in from natural blazes.' },
 
   // Human prehistory
   { id: 'sapiens', name: 'Homo sapiens appears', ago: 300e3, err: 3e4, cat: 'human', note: 'The oldest fossils usually assigned to our species come from Jebel Irhoud, Morocco.' },
-  { id: 'toba', name: 'Toba supereruption', ago: 74e3, err: 1e3, cat: 'earth', note: 'A volcano on Sumatra erupts on a scale no human has seen since.' },
+  { id: 'toba', name: 'Toba supereruption', ago: 74e3, err: 1e3, cat: 'earth', note: 'A volcano on Sumatra produces the largest known explosive eruption of the last 2.5 million years.' },
   { id: 'africa', name: 'Humans spread out of Africa', ago: 60e3, err: 1e4, cat: 'human', note: 'The main migration that populates the rest of the world. Smaller groups had left earlier.' },
   { id: 'neanderthal', name: 'Neanderthals disappear', ago: 40e3, err: 1e3, cat: 'human', note: 'They leave some of their DNA in most people alive today.' },
-  { id: 'chauvet', name: 'Chauvet cave is painted', ago: 36e3, err: 1e3, cat: 'human', note: 'Lions, rhinos and horses cover the walls of a cave in southern France.' },
-  { id: 'glacialmax', name: 'Ice sheets at their peak', ago: 21e3, err: 2e3, cat: 'earth', note: 'So much water is locked in ice that the sea stands about 120 metres lower than today.' },
+  { id: 'chauvet', name: 'Chauvet cave is painted', ago: 35e3, err: 2e3, cat: 'human', note: 'Lions, rhinos and horses cover the walls of a cave in southern France. Older cave art is known, including a hand outline in Indonesia at least 67,800 years old.' },
+  { id: 'glacialmax', name: 'Ice sheets at their peak', ago: 23e3, err: 3e3, cat: 'earth', note: 'So much water is locked in ice that the sea stands about 125 metres lower than today.' },
   { id: 'holocene', name: 'The last ice age ends', ago: 11700, err: 100, cat: 'earth', note: 'The climate warms and settles into the mild period in which every civilisation has lived.' },
   { id: 'gobekli', name: 'Göbekli Tepe is built', bce: 9500, err: 200, cat: 'faith', note: 'Hunter-gatherers in Turkey raise carved stone pillars, among the oldest monuments known.' },
   { id: 'farming', name: 'Farming begins', bce: 9000, err: 500, cat: 'know', note: 'People in the Fertile Crescent start to grow wheat and barley and settle in villages.' },
   { id: 'wheel', name: 'The wheel', bce: 3500, err: 200, cat: 'know', note: 'Wheeled vehicles appear in Mesopotamia and eastern Europe at about the same time.' },
 
   // Ancient world
-  { id: 'writing', name: 'Writing begins', bce: 3200, err: 100, cat: 'know', note: 'Clerks in Uruk, Sumer, press signs into clay to track goods. Recorded history starts here.' },
+  { id: 'writing', name: 'Writing begins', bce: 3300, err: 100, cat: 'know', note: 'Clerks in Uruk, Sumer, press signs into clay to track goods. Recorded history starts here.' },
   { id: 'egypt', name: 'Egypt is united', bce: 3100, err: 100, cat: 'power', note: 'One king rules the whole Nile valley, starting about 3,000 years of pharaohs.' },
   { id: 'indus', name: 'Indus Valley cities flourish', bce: 2600, err: 50, cat: 'power', note: 'Harappa and Mohenjo-daro have street grids, standard bricks and covered drains.' },
-  { id: 'pyramid', name: 'Great Pyramid of Giza', bce: 2560, err: 30, cat: 'power', note: 'Built for the pharaoh Khufu while mammoths are still alive in the Arctic.' },
+  { id: 'pyramid', name: 'Great Pyramid of Giza', bce: 2570, err: 40, cat: 'power', note: 'Built for the pharaoh Khufu while mammoths are still alive in the Arctic.' },
   { id: 'mammoth', name: 'The last mammoths die', ago: 4000, err: 200, cat: 'life', note: 'The final herd lives on Wrangel Island, off Siberia. Mainland mammoths had gone thousands of years earlier.' },
   { id: 'hammurabi', name: 'Code of Hammurabi', bce: 1754, err: 10, cat: 'power', note: 'The king of Babylon has nearly 300 laws carved in stone.' },
   { id: 'thera', name: 'Thera erupts', bce: 1600, err: 50, cat: 'earth', note: 'One of the largest eruptions of the last few thousand years tears apart the island of Santorini.' },
@@ -115,7 +115,7 @@ const EVENTS = [
   { id: 'hijra', name: 'The Hijra', ce: 622, cat: 'faith', note: 'Muhammad moves from Mecca to Medina. The Islamic calendar counts from this year.' },
   { id: 'sutra', name: 'Oldest dated printed book', ce: 868, cat: 'know', note: 'A Chinese copy of the Buddhist Diamond Sutra, printed from carved wooden blocks.' },
   { id: 'genghis', name: 'Mongol Empire begins', ce: 1206, cat: 'power', note: 'Genghis Khan unites the steppe tribes. His heirs rule the largest land empire in history.' },
-  { id: 'plague', name: 'Black Death reaches Europe', ce: 1347, cat: 'life', note: 'Plague kills somewhere between a third and a half of Europe\'s people within a few years.' },
+  { id: 'plague', name: 'Black Death reaches Europe', ce: 1347, cat: 'life', note: 'Plague kills an estimated 30 to 60% of Europe\'s people within a few years.' },
   { id: 'constantinople', name: 'Constantinople falls', ce: 1453, cat: 'power', note: 'Ottoman cannon break the walls and end the eastern Roman Empire.' },
   { id: 'gutenberg', name: 'Gutenberg prints the Bible', ce: 1455, err: 1, cat: 'know', note: 'Movable metal type makes books cheap enough to spread ideas across Europe.' },
 
@@ -130,7 +130,7 @@ const EVENTS = [
   { id: 'darwin', name: 'Darwin publishes on evolution', on: '1859-11-24', cat: 'know', note: 'On the Origin of Species explains how life changes through natural selection.' },
   { id: 'flight', name: 'First powered flight', on: '1903-12-17', cat: 'know', note: 'The Wright brothers\' first hop at Kitty Hawk lasts 12 seconds.' },
   { id: 'ww1', name: 'First World War begins', on: '1914-07-28', cat: 'power', note: 'Austria-Hungary declares war on Serbia, and Europe\'s alliances follow.' },
-  { id: 'flu', name: 'Influenza pandemic', ce: 1918, cat: 'life', note: 'About 50 million people are thought to have died, more than in the war it followed.' },
+  { id: 'flu', name: 'Influenza pandemic', ce: 1918, cat: 'life', note: 'It spreads worldwide by 1920. Estimates of the dead run from 17 to 50 million, and possibly more.' },
   { id: 'penicillin', name: 'Penicillin is discovered', ce: 1928, cat: 'know', note: 'Alexander Fleming notices mould killing bacteria in a dish.' },
   { id: 'ww2', name: 'Second World War begins', on: '1939-09-01', cat: 'power', note: 'Germany invades Poland. The deadliest war in history follows.' },
   { id: 'hiroshima', name: 'Atomic bomb on Hiroshima', on: '1945-08-06', cat: 'power', note: 'The first use of a nuclear weapon in war. Nagasaki is bombed three days later.' },
@@ -143,7 +143,7 @@ const EVENTS = [
   { id: 'berlin', name: 'Berlin Wall falls', on: '1989-11-09', cat: 'power', note: 'The border opens, and the Soviet Union breaks up two years later.' },
   { id: 'web', name: 'The web goes public', on: '1991-08-06', cat: 'know', note: 'Tim Berners-Lee announces the World Wide Web project to an internet newsgroup.' },
   { id: 'sept11', name: 'September 11 attacks', on: '2001-09-11', cat: 'power', note: 'Hijacked planes kill almost 3,000 people in the United States.' },
-  { id: 'tsunami', name: 'Indian Ocean tsunami', on: '2004-12-26', cat: 'earth', note: 'A huge earthquake off Sumatra sends waves that kill about 230,000 people.' },
+  { id: 'tsunami', name: 'Indian Ocean tsunami', on: '2004-12-26', cat: 'earth', note: 'A huge earthquake off Sumatra sends waves that kill about 228,000 people.' },
   { id: 'covid', name: 'COVID-19 pandemic declared', on: '2020-03-11', cat: 'life', note: 'The World Health Organization calls it a pandemic, and much of the world locks down.' },
   { id: 'artemis', name: 'Humans fly round the Moon again', on: '2026-04-06', cat: 'know', note: 'Artemis II carries four astronauts past the far side, the first crew to go there since 1972.' }
 ];
