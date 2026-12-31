@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Earth events timeline</title>
-<meta name="claude:search" content="An interactive timeline of major events on Earth, from the planet forming to today: extinctions, dinosaurs, mammoths, the Buddha, Jesus, Rome, wars and space flight. Drag two markers or pick any two events to measure the time between them, and read the gap between each neighbouring event. Coloured bands like rock layers, one per age. Also: history timeline, geological time scale, time gap calculator.">
+<meta name="claude:search" content="An interactive timeline of major events on Earth, from the planet forming to today: extinctions, dinosaurs, mammoths, the Buddha, Jesus, Rome, wars and space flight. Pick any two events to measure the time between them, travel through the years in between, play a which-came-first quiz, or add your birth year. Every event has a flat, colourful drawing, above bands like rock layers. Also: history timeline, history quiz, time gap calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,10 +31,58 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 .facts{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:12px;color:var(--soft)}
 .facts b{color:var(--ink)}
 
-.ruler{margin-top:26px;position:relative;user-select:none;-webkit-user-select:none}
+/* Pictures: a sky, with one drawing standing in it */
+.sky{display:block;position:absolute;inset:0;overflow:hidden}
+.sky svg{position:absolute;height:100%;aspect-ratio:5/3;left:50%;transform:translateX(-50%);overflow:visible}
+.hero{transform-box:fill-box;transform-origin:50% 100%}
+.stage{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:4px;height:clamp(180px,23vw,260px);margin-top:18px}
+.pane{position:relative;padding:0;border:0;background:none;cursor:pointer;overflow:hidden}
+.pane:focus-visible{outline-offset:-6px;outline-color:#fff}
+.tag{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:4px 9px;border-radius:3px;background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;line-height:1.25;text-align:start}
+.trip{position:absolute;inset:0;overflow:hidden}
+.trip .tag{font-size:17px}
+.shot{position:absolute;inset:0;animation:fade .35s}
+.pane .hero{animation:bob 4s ease-in-out infinite}
+.hop .hero{animation:hop .8s ease-out}
+@keyframes fade{from{opacity:0}}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes hop{0%,55%,100%{transform:none}28%{transform:translateY(-38px) rotate(-5deg)}76%{transform:translateY(-13px) rotate(3deg)}}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center;margin-top:12px;min-height:52px}
+.cap p{max-width:66ch}
+.go{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:46px;padding:8px 18px;border:2px solid var(--line);border-radius:4px;background:none;font-weight:700;cursor:pointer}
+.btn:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.main:hover{background:color-mix(in srgb,var(--ink) 84%,var(--bg))}
+.me{position:absolute;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#e2502b;border:4px solid #fff;box-shadow:0 0 0 2px #15161a;pointer-events:none;transition:left 1s linear;z-index:2}
+[hidden]{display:none!important}
+
+/* Game, and your own birth year */
+.play{--p:light-dark(#f3ea45,#4c491b);--ink:light-dark(#211f02,#f5f3ee);--line:light-dark(#211f02,#f5f3ee);--soft:var(--ink);background:var(--p);color:var(--ink);padding-block:clamp(26px,3.5vw,46px)}
+.play .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:32px clamp(24px,5vw,64px)}
+.play h2{font-size:clamp(24px,2.9vw,36px);line-height:1.08;font-weight:800;font-stretch:82%;text-wrap:balance;min-height:2.16em;display:flex;align-items:end}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.card{display:grid;grid-template-rows:clamp(120px,15vw,170px) 1fr;padding:0;border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:light-dark(#fff,#1b1c1f);cursor:pointer;text-align:start}
+.card>.art{position:relative;overflow:hidden}
+.card>.txt{padding:10px 12px 12px;font-weight:700;font-size:18px;line-height:1.2}
+.card small{display:block;margin-top:4px;font-size:14px;font-weight:600;min-height:1.3em}
+.card:hover:not([aria-disabled=true]){transform:translateY(-3px)}
+.card[aria-disabled=true]{cursor:default}
+.card.yes{outline:6px solid light-dark(#1f7a3d,#5fd08a);outline-offset:-3px}
+.card.no .art{opacity:.45}
+.said{min-height:3.1em;margin-top:12px;font-size:17px}
+.foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-top:8px}
+.foot p{font-weight:700}
+.you form{display:flex;gap:8px;margin-top:14px;align-items:end;flex-wrap:wrap}
+.you label{display:grid;gap:4px;font-weight:600;font-size:14px;flex:1 1 110px}
+.you input{height:46px;width:100%;padding:0 12px;font-size:18px;font-weight:700;border:2px solid var(--line);border-radius:4px;background:light-dark(#fff,#1b1c1f)}
+.you .cake{position:relative;height:clamp(120px,15vw,170px);border-radius:6px;overflow:hidden;margin-top:14px}
+#mine{margin-top:12px}.you .tiny{font-size:14px;margin-top:8px}
+
+.ruler{margin-top:18px;position:relative;user-select:none;-webkit-user-select:none}
 .flag{position:relative;height:26px}
 .flag span{position:absolute;white-space:nowrap;font-weight:700;font-size:15px;line-height:24px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.strip{--H:clamp(170px,17vw,200px);position:relative;height:var(--H);cursor:pointer;touch-action:pan-y}
+.strip{--H:164px;position:relative;height:var(--H);cursor:pointer;touch-action:pan-y}
 .layer{position:absolute;inset-block:0;overflow:hidden;padding-block:calc(var(--H)*.16) calc(var(--H)*.22);display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;line-height:1.1}
 .layer.up span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
 .layer.two span{white-space:normal;max-height:100%}
@@ -48,7 +96,7 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 .axis span{position:absolute;white-space:nowrap}
 .under{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:14px}
 .seg{display:flex;border:2px solid var(--line);border-radius:4px;overflow:hidden;flex:none}
-.seg button{border:0;background:none;height:42px;padding:0 14px;font-weight:600;cursor:pointer}
+.seg button{border:0;background:none;height:44px;padding:0 14px;font-weight:600;cursor:pointer}
 .seg button:focus-visible{outline-offset:-5px}
 [aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
 .under p{flex:1 1 280px;font-size:15px;color:var(--soft);max-width:66ch}
@@ -70,7 +118,11 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 .band h2{font-size:clamp(30px,3.6vw,44px);line-height:1;font-weight:800;font-stretch:78%}
 .band header p{margin-top:8px;max-width:30ch}
 .ev,.gap{position:relative;padding-left:40px}
-.ev{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:2px 20px;align-items:start;padding-block:4px 6px}
+.thumb{display:block;width:92px;height:76px;border-radius:6px;overflow:hidden}
+.thumb svg{display:block;width:100%;height:100%}
+.ev:hover .thumb svg{transform:scale(1.12) rotate(-3deg)}
+.ev{display:grid;grid-template:"pic when act" auto "pic txt act" 1fr/92px minmax(0,1fr) auto;gap:2px 18px;align-items:start;padding-block:4px 6px}
+.ev .thumb{grid-area:pic}.ev .when{grid-area:when}.ev .acts{grid-area:act}.ev>div:not(.when,.acts){grid-area:txt}
 .ev::before,.gap::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--in);opacity:.55}
 .ev.in::after,.gap.in::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:8px;background:var(--in)}
 .ev.first::after{top:16px}.ev.last::after{bottom:auto;height:16px}
@@ -102,17 +154,23 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 .dock strong{font-size:clamp(20px,2.6vw,28px);line-height:1.05;font-weight:800;font-stretch:80%}
 .dock span{flex:1;font-size:15px;line-height:1.25}
 .dock button{flex:none;height:44px;padding:0 14px;background:none;border:1.5px solid currentColor;border-radius:4px;font-weight:600;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.dock{transition:none}}
+@media(prefers-reduced-motion:reduce){.dock,.me{transition:none}.hero,.shot{animation:none!important}.card:hover,.ev:hover .thumb svg{transform:none!important}}
 
 @media(max-width:900px){
   .band .wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:24px}
   .band header{position:static;padding-bottom:0}
   .band header p{max-width:none;margin-top:4px}
-  .notes .wrap{grid-template-columns:minmax(0,1fr)}
+  .notes .wrap,.play .wrap{grid-template-columns:minmax(0,1fr)}
+  .play h2{min-height:0}
 }
 @media(max-width:640px){
-  .tools .row{grid-template-columns:minmax(0,1fr)}
-  .ev{grid-template-columns:minmax(0,1fr)}
+  .tools .row,.cap{grid-template-columns:minmax(0,1fr)}
+  .go .btn{flex:1 1 auto}
+  .pane .tag{top:8px;bottom:auto;left:8px;max-width:calc(100% - 16px)}
+  .ev{display:block}
+  .ev .thumb{position:absolute;right:0;top:4px;width:74px;height:62px}
+  .ev .when,.ev h3{padding-right:86px}.ev h3{min-height:44px}
+  .card>.txt{font-size:16px;padding:8px 10px 10px}
   .acts{margin-top:6px}
   .dock .wrap{flex-wrap:wrap;gap:2px 12px}
   .dock strong{flex:1 1 60%}.dock span{flex:1 1 100%;order:3}
@@ -141,11 +199,22 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
   <p class="gapnow" id="gap" aria-live="polite"></p>
   <p class="facts" id="facts"></p>
 
+  <div class="stage">
+    <button class="pane" id="pa" data-pane="a"></button>
+    <button class="pane" id="pb" data-pane="b"></button>
+    <div class="trip" id="trip" hidden></div>
+  </div>
+  <div class="cap">
+    <p id="story" aria-live="polite"></p>
+    <div class="go"><button class="btn main" id="travel">Travel through time</button><button class="btn" id="surprise">Surprise me</button></div>
+  </div>
+
   <div class="ruler">
     <div class="flag" id="fa"></div>
     <div class="strip" id="strip">
       <div id="layers"></div>
       <div class="veil" id="va"></div><div class="veil" id="vb"></div>
+      <div class="me" id="me" hidden></div>
       <button class="hand" id="ha" role="slider" aria-label="From marker"></button>
       <button class="hand" id="hb" role="slider" aria-label="To marker"></button>
     </div>
@@ -162,6 +231,25 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
   </div>
   <div class="try" id="try" role="group" aria-label="Measurements to try"></div>
 </section>
+
+<section class="play"><div class="wrap">
+  <div>
+    <h2 id="ask"></h2>
+    <div class="duel" id="duel"></div>
+    <p class="said" id="said" aria-live="polite"></p>
+    <div class="foot"><button class="btn main" id="next">Skip</button><button class="btn" id="onruler" hidden>See it on the ruler</button><p id="score"></p></div>
+  </div>
+  <div class="you">
+    <h2>Put yourself on the timeline</h2>
+    <div class="cake" id="cake"></div>
+    <form id="youform">
+      <label for="born">Year you were born<input id="born" type="number" inputmode="numeric" min="1900" step="1" placeholder="1990" autocomplete="off"></label>
+      <button class="btn main" id="addme">Add me</button>
+    </form>
+    <p id="mine" aria-live="polite"></p>
+    <p class="tiny">Your year stays on this page and isn't saved.</p>
+  </div>
+</div></section>
 
 <section class="tools"><div class="wrap">
   <h2>Every event, and the gap to the next one</h2>
@@ -201,6 +289,7 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 </div></footer>
 
 <script src="events.js"></script>
+<script src="art.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -254,26 +343,40 @@ function measure(p, q) {
 }
 
 /* ---------- data ---------- */
-const ALL = [...EVENTS, { id: 'today', name: 'Today', on: TODAY, note: '' }]
-  .map(e => ({ ...e, year: yearOf(e), key: sortKey(e) })).sort((a, b) => a.key - b.key);
 const LAYERS = BANDS.map(b => ({ ...b, year: yearOf(b.start) }));
-ALL.forEach((e, i) => { e.i = i; e.band = LAYERS.findLastIndex(b => b.year <= e.year); });
-const byId = Object.fromEntries(ALL.map(e => [e.id, e]));
-const NOWKEY = byId.today.key, OLDEST = LAYERS[0].year;
+const NOWKEY = sortKey({ on: TODAY }), OLDEST = LAYERS[0].year;
+// Tragedies: kept out of the game and the random picks, and their pictures don't hop.
+const SOLEMN = ['crucifixion', 'plague', 'ww1', 'flu', 'ww2', 'hiroshima', 'chernobyl', 'sept11', 'tsunami', 'covid'];
+const OWN = ['today', 'you'];
+const S = { a: 'dinoend', b: 'mammoth', scale: 'log', q: '', cats: [], you: null, best: 0 };
+let ALL, byId;
+function build(born) {
+  S.you = born || null;
+  ALL = [...EVENTS, { id: 'today', name: 'Today', on: TODAY, note: 'You are here.' }];
+  if (born) ALL.push({ id: 'you', name: 'You are born', ce: born, note: 'Your own story starts here.' });
+  ALL = ALL.map(e => ({ ...e, year: yearOf(e), key: sortKey(e) })).sort((a, b) => a.key - b.key);
+  ALL.forEach((e, i) => { e.i = i; e.band = LAYERS.findLastIndex(b => b.year <= e.year); });
+  byId = Object.fromEntries(ALL.map(e => [e.id, e]));
+  if (!byId[S.a]) S.a = 'dinoend';
+  if (!byId[S.b]) S.b = 'mammoth';
+  $('sa').innerHTML = $('sb').innerHTML = LAYERS.map((b, i) => `<optgroup label="${esc(b.name)}">${ALL.filter(e => e.band === i).map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
+}
 
 const PRESETS = [['dinoend', 'mammoth', 'Dinosaurs to last mammoths'], ['pyramid', 'mammoth', 'Great Pyramid to last mammoths'], ['buddha', 'christ', 'Buddha to Christ'], ['rome', 'romefall', 'Rome\'s rise to its fall'], ['flight', 'moonlanding', 'First flight to the Moon'], ['dinosaurs', 'dinoend', 'How long dinosaurs lasted'], ['christ', 'today', 'Christ to today']];
 
-const S = { a: 'dinoend', b: 'mammoth', scale: 'log', q: '', cats: [] };
 const KEY = 'earth-timeline';
+const okYear = y => Number.isInteger(y) && y >= 1900 && y < now.getFullYear();
 function load(o) {
   if (!o) return;
+  if (okYear(o.you)) build(o.you);
+  if (Number.isInteger(o.best) && o.best > 0) S.best = o.best;
   if (byId[o.a]) S.a = o.a;
   if (byId[o.b]) S.b = o.b;
   if (o.scale === 'lin' || o.scale === 'log') S.scale = o.scale;
   if (typeof o.q === 'string') S.q = o.q;
   if (Array.isArray(o.cats)) S.cats = o.cats.filter(c => CATS[c]);
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify({ a: S.a, b: S.b, scale: S.scale })); } catch {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ a: S.a, b: S.b, scale: S.scale, best: S.best })); } catch {} }
 
 /* ---------- ruler ---------- */
 const L0 = 1, L1 = Math.log10(NOWKEY - OLDEST + 10);
@@ -343,13 +446,143 @@ function drawReading() {
   $('dgap').textContent = about + m.text;
   $('dnames').textContent = a.name + ' to ' + b.name;
   for (const t of $('try').children) t.setAttribute('aria-pressed', t.dataset.a === S.a && t.dataset.b === S.b);
+  for (const [id, e] of [['pa', a], ['pb', b]]) if ($(id).dataset.id !== e.id) {
+    $(id).dataset.id = e.id;
+    $(id).setAttribute('aria-label', 'Story of ' + e.name);
+    $(id).innerHTML = ART.scene(e) + `<span class="tag">${esc(dateText(e))}</span>`;
+    $('story').textContent = 'Tap a picture for its story.';
+  }
+  $('travel').disabled = a === b;
   markList();
 }
+
+/* ---------- pictures and time travel ---------- */
+function hop(el, id) {
+  if (SOLEMN.includes(id)) return;
+  el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
+}
+for (const id of ['pa', 'pb']) $(id).onclick = () => {
+  const e = byId[$(id).dataset.id];
+  $('story').innerHTML = `<b>${esc(e.name)}.</b> ${esc(e.note)}`;
+  hop($(id), e.id);
+};
+
+let trip = null;
+function endTrip() {
+  if (!trip) return;
+  clearTimeout(trip); trip = null;
+  $('trip').hidden = $('me').hidden = true; $('trip').innerHTML = '';
+  $('travel').textContent = 'Travel through time';
+  $('facts').style.minHeight = $('gap').style.minHeight = '';
+  $('gap').setAttribute('aria-live', 'polite'); $('story').setAttribute('aria-live', 'polite');
+  $('story').textContent = 'Tap a picture for its story.';
+  drawReading();
+}
+function startTrip() {
+  const a = byId[S.a], b = byId[S.b];
+  let road = ALL.slice(Math.min(a.i, b.i), Math.max(a.i, b.i) + 1);
+  if (a.i > b.i) road.reverse();
+  const k = Math.min(road.length, 13), stops = Array.from({ length: k }, (_, i) => road[Math.round(i * (road.length - 1) / (k - 1))]);
+  $('gap').setAttribute('aria-live', 'off'); $('story').setAttribute('aria-live', 'off');
+  // Hold the reading and the facts at their tallest, so the page doesn't jump along the way.
+  $('gap').style.minHeight = $('gap').offsetHeight + 'px';
+  $('facts').style.minHeight = Math.max($('facts').offsetHeight, ...stops.map(e => { $('facts').textContent = e.note; return $('facts').offsetHeight; })) + 'px';
+  $('travel').textContent = 'Stop'; $('trip').hidden = false;
+  $('me').style.left = pos(a.key) + '%'; $('me').hidden = false;
+  const step = i => {
+    const e = stops[i], m = measure(a, e);
+    $('trip').insertAdjacentHTML('beforeend', `<div class="shot">${ART.scene(e)}<span class="tag">${esc(e.name)}<br>${esc(dateText(e))}</span></div>`);
+    while ($('trip').children.length > 2) $('trip').firstChild.remove();
+    $('facts').textContent = e.note;
+    $('story').textContent = `Stop ${i + 1} of ${k}`;
+    $('gap').textContent = i ? gapText(m).replace(/^a/, 'A') : 'Setting off';
+    $('gap').classList.toggle('long', $('gap').textContent.length > 26);
+    $('me').style.left = pos(e.key) + '%';
+    trip = setTimeout(() => { if (i + 1 < k) step(i + 1); else { endTrip(); hop($('pb'), S.b); } }, i + 1 < k ? 2000 : 2600);
+  };
+  step(0);
+}
+$('travel').onclick = () => trip ? endTrip() : startTrip();
+const any = list => list[Math.floor(Math.random() * list.length)];
+$('surprise').onclick = () => {
+  const pool = ALL.filter(e => !SOLEMN.includes(e.id) && e.id !== S.a && e.id !== S.b), a = any(pool);
+  pair(a.id, any(pool.filter(e => e.band !== a.band)).id);
+  hop($('pa'), S.a); hop($('pb'), S.b);
+};
+
+/* ---------- the game ---------- */
+const G = { streak: 0, done: false, kind: 0 };
+const gapText = m => (m.err ? 'about ' : '') + m.text;
+const plain = m => m.years > 0 && m.years > 2.2 * m.err;          // the dates are clearly apart
+const mix = list => Math.random() < .5 ? list : [list[1], list[0]];
+function ask() {
+  const pool = ALL.filter(e => !SOLEMN.includes(e.id) && !OWN.includes(e.id));
+  const reach = Math.max(5, 40 - G.streak * 4);                     // events get closer together as the streak grows
+  const near = e => { const at = pool.indexOf(e); return any(pool.slice(Math.max(0, at - reach), at + reach + 1)); };
+  let q = null;
+  for (let t = 0; t < 600 && !q; t++) {
+    const x = any(pool), y = near(x), z = near(x);
+    if (x === y) continue;
+    if (G.kind === 0 || t > 400) {
+      if (plain(measure(x, y))) q = { opts: mix([x, y]), right: x.i < y.i ? x : y };
+    } else if (y.i < x.i && z.i > x.i) {
+      const m = measure(x, y), w = measure(x, z), lo = Math.min(m.years, w.years), hi = Math.max(m.years, w.years);
+      if (plain(m) && plain(w) && hi - lo > 2 * (m.err + w.err) && hi / lo > 1.15 && hi / lo < 15) q = { mid: x, opts: mix([y, z]), right: m.years < w.years ? y : z };
+    }
+  }
+  Object.assign(G, { q, done: false, kind: q.mid ? 0 : 1 });
+  $('ask').textContent = q.mid ? `Which is closer in time to “${q.mid.name}”?` : 'Which came first?';
+  $('duel').innerHTML = q.opts.map(e => `<button class="card" data-id="${e.id}"><span class="art">${ART.scene(e)}</span><span class="txt">${esc(e.name)}<small></small></span></button>`).join('');
+  $('said').textContent = q.mid ? `“${q.mid.name}” is ${dateText(q.mid).replace(/^About/, 'about')}.` : 'Tap your answer.';
+  $('next').textContent = 'Skip'; $('onruler').hidden = true;
+  score();
+}
+function score() { $('score').textContent = G.streak || S.best ? `Streak ${G.streak}, best ${S.best}` : ''; }
+$('duel').onclick = ev => {
+  const card = ev.target.closest('.card'); if (!card || G.done) return;
+  const { q } = G, ok = card.dataset.id === q.right.id;
+  G.done = true;
+  G.streak = ok ? G.streak + 1 : 0;
+  if (G.streak > S.best) { S.best = G.streak; save(); }
+  for (const b of $('duel').children) {
+    const e = byId[b.dataset.id], yes = e.id === q.right.id;
+    b.setAttribute('aria-disabled', true); b.classList.add(yes ? 'yes' : 'no');
+    b.querySelector('small').textContent = q.mid ? gapText(measure(q.mid, e)).replace(/^a/, 'A') + ' away' : dateText(e);
+    if (yes) hop(b, e.id);
+  }
+  const m = measure(...q.opts), wrong = q.opts.find(e => e !== q.right);
+  $('said').innerHTML = `<b>${ok ? any(['Right!', 'Yes!', 'Spot on!']) : 'Not this time.'}</b> ` + (q.mid
+    ? `“${esc(q.right.name)}” is closer to “${esc(q.mid.name)}”.`
+    : `“${esc(q.right.name)}” came first, ${gapText(m)} before “${esc(wrong.name)}”.`);
+  $('next').textContent = 'Next question'; $('onruler').hidden = false;
+  score();
+};
+$('next').onclick = ask;
+$('onruler').onclick = () => { const { q } = G; pair((q.mid || q.opts[0]).id, q.mid ? q.right.id : q.opts[1].id); toTool(); };
+
+/* ---------- your own year ---------- */
+$('born').max = now.getFullYear() - 1;
+function showMine() {
+  $('addme').textContent = S.you ? 'Change' : 'Add me';
+  if (!S.you) { $('mine').textContent = ''; return; }
+  const me = byId.you, age = now.getFullYear() - S.you, back = S.you - age;
+  const lived = EVENTS.filter(e => byId[e.id].i > me.i).length;
+  const twin = ALL.filter(e => !OWN.includes(e.id) && !SOLEMN.includes(e.id)).reduce((x, e) => Math.abs(e.year - back) < Math.abs(x.year - back) ? e : x);
+  $('mine').innerHTML = `You're on the timeline. <b>${lived}</b> of these events happened in your lifetime. Go back as many years again before your birth and you reach <b>${back}</b>. The nearest event is “${esc(twin.name)}” in ${twin.year}.`;
+}
+$('youform').onsubmit = ev => {
+  ev.preventDefault();
+  const y = Number($('born').value);
+  if (!okYear(y)) { $('mine').textContent = `Enter a year from 1900 to ${now.getFullYear() - 1}.`; return; }
+  endTrip(); build(y); S.a = 'you'; S.b = 'today';
+  $('pa').dataset.id = '';
+  drawRuler(); drawReading(); drawList(); showMine(); hop($('cake'), 'you');
+};
 
 /* ---------- list ---------- */
 function visible() {
   const q = S.q.trim().toLowerCase();
-  return ALL.filter(e => e.id === 'today' ? !q && !S.cats.length
+  return ALL.filter(e => OWN.includes(e.id) ? !q && !S.cats.length
     : (!S.cats.length || S.cats.includes(e.cat)) && (!q || (e.name + ' ' + e.note + ' ' + dateText(e)).toLowerCase().includes(q)));
 }
 
@@ -357,7 +590,7 @@ function drawList() {
   const show = visible(), html = LAYERS.map(() => '');
   show.forEach((e, k) => {
     const next = show[k + 1];
-    html[e.band] += `<article class="ev" data-i="${e.i}"><i></i><div class="when">${esc(dateText(e))}</div>
+    html[e.band] += `<article class="ev" data-i="${e.i}"><i></i><div class="when">${esc(dateText(e))}</div>${ART.thumb(e)}
       <div><h3>${esc(e.name)}</h3><p>${esc(e.note)}</p></div>
       <div class="acts"><button data-end="a" data-id="${e.id}" aria-label="Measure from ${esc(e.name)}">From</button><button data-end="b" data-id="${e.id}" aria-label="Measure to ${esc(e.name)}">To</button></div></article>`;
     if (next) {
@@ -367,7 +600,7 @@ function drawList() {
   });
   $('list').innerHTML = LAYERS.map((b, i) => html[i] && `<section class="band" style="--c:${b.c};--i:${b.i}"><div class="wrap"><header><h2>${esc(b.name)}</h2><p>${esc(b.sub)}</p></header><div>${html[i]}</div></div></section>`).join('')
     || '<p class="wrap none">No event matches. Try a shorter word, or turn a subject off.</p>';
-  const n = show.filter(e => e.id !== 'today').length;
+  const n = show.filter(e => !OWN.includes(e.id)).length;
   $('count').textContent = n === EVENTS.length
     ? n + ' events. Press From and To on any two to measure between them.'
     : `Showing ${n} of ${EVENTS.length} events. Gaps now run between the events shown.`;
@@ -387,14 +620,13 @@ function markList() {
 }
 
 /* ---------- controls ---------- */
-function set(end, id) { if (S[end] !== id) { S[end] = id; save(); drawReading(); } }
-
-const options = LAYERS.map((b, i) => `<optgroup label="${esc(b.name)}">${ALL.filter(e => e.band === i).map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
-$('sa').innerHTML = $('sb').innerHTML = options;
+function set(end, id) { if (S[end] !== id) { endTrip(); S[end] = id; save(); drawReading(); } }
+function pair(a, b) { endTrip(); S.a = a; S.b = b; save(); drawReading(); }
+function toTool() { $('tool').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
 $('sa').onchange = e => set('a', e.target.value);
 $('sb').onchange = e => set('b', e.target.value);
 $('try').innerHTML = PRESETS.map(([a, b, t]) => `<button data-a="${a}" data-b="${b}">${esc(t)}</button>`).join('');
-$('try').onclick = e => { const t = e.target.closest('button'); if (t) { S.a = t.dataset.a; S.b = t.dataset.b; save(); drawReading(); } };
+$('try').onclick = e => { const t = e.target.closest('button'); if (t) pair(t.dataset.a, t.dataset.b); };
 $('cats').innerHTML = Object.entries(CATS).map(([k, t]) => `<button data-cat="${k}">${esc(t)}</button>`).join('');
 $('cats').onclick = e => {
   const c = e.target.closest('button')?.dataset.cat; if (!c) return;
@@ -402,8 +634,8 @@ $('cats').onclick = e => {
 };
 $('q').oninput = e => { S.q = e.target.value; drawList(); };
 $('list').onclick = e => { const b = e.target.closest('[data-end]'); if (b) set(b.dataset.end, b.dataset.id); };
-for (const b of document.querySelectorAll('[data-scale]')) b.onclick = () => { S.scale = b.dataset.scale; save(); drawRuler(); drawReading(); };
-$('back').onclick = () => $('tool').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+for (const b of document.querySelectorAll('[data-scale]')) b.onclick = () => { endTrip(); S.scale = b.dataset.scale; save(); drawRuler(); drawReading(); };
+$('back').onclick = toTool;
 
 let drag = null;
 function nearest(clientX) {
@@ -428,11 +660,15 @@ for (const end of ['a', 'b']) $('h' + end).onkeydown = e => {
   set(end, ALL[Math.min(ALL.length - 1, Math.max(0, byId[S[end]].i + d))].id);
 };
 
+document.body.insertAdjacentHTML('afterbegin', ART.symbols());
+$('cake').innerHTML = ART.scene({ id: 'you', band: 8 });
+build();
+
 function start(saved) {
   try { load(JSON.parse(localStorage.getItem(KEY))); } catch {}
   load(saved);
-  $('q').value = S.q;
-  drawRuler(); drawReading(); drawList();
+  $('q').value = S.q; $('born').value = S.you || '';
+  drawRuler(); drawReading(); drawList(); ask(); showMine();
   const sizeWatch = new ResizeObserver(drawRuler); sizeWatch.observe($('strip'));
   const dockWatch = new IntersectionObserver(([x]) => {
     const on = !x.isIntersecting && x.boundingClientRect.top < 0;
