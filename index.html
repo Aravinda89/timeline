@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Earth events timeline</title>
-<meta name="claude:search" content="An interactive timeline of major events on Earth, from the planet forming to today: extinctions, dinosaurs, mammoths, the Buddha, Jesus, Rome, wars and space flight. Pick any two events to measure the time between them, fly down a 3D road through the years in between, play a which-came-first quiz, or add your birth year. Every event has a flat, colourful drawing, above bands like rock layers. Also: history timeline, history quiz, time gap calculator.">
+<meta name="claude:search" content="An interactive timeline of major events on Earth, from the planet forming to today: extinctions, dinosaurs, mammoths, the Buddha, Jesus, Rome, wars and space flight. Pick any two events to measure the time between them, drive down an interactive 3D road through the years in between, play a which-came-first quiz, or add your birth year. Every event has a flat, colourful drawing, above bands like rock layers. Also: history timeline, history quiz, time gap calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,24 +42,50 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 .trip{position:absolute;inset:0;overflow:hidden}
 .trip .tag{font-size:17px}
 .shot{position:absolute;inset:0;animation:fade .35s}
-/* The 3D flight (flight.js) */
-.fly,.lands{position:absolute;inset:0}
-.fly{overflow:hidden;touch-action:pan-y;perspective-origin:50% var(--hz)}
-.land{position:absolute;inset:0 -20%;animation:fade .7s}
-.far{position:absolute;inset:0 0 auto;height:60%;overflow:hidden}
-.far svg{position:absolute;height:166.7%;aspect-ratio:5/3;bottom:-30.6%;left:50%;transform:translateX(-50%);overflow:visible}
-.eye{position:absolute;left:50%;top:var(--hz);width:0;height:0;transform-style:preserve-3d}
-.eye i,.pop,.pop svg{position:absolute;left:0;top:0;display:block;will-change:transform}
-.pop{transform-style:preserve-3d}
+/* The 3D ride (flight.js) */
+#ride{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:#15161a;color:var(--ink)}
+html:has(#ride[open]){overflow:hidden}
+.fly,.lands,.land{position:absolute;inset:0}
+.fly{overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;perspective-origin:50% var(--hz)}
+.fly:active{cursor:grabbing!important}
+.land{animation:fade .7s}
+.far{position:absolute;inset:0 0 auto;height:var(--hz);overflow:hidden}
+.far svg{position:absolute;height:var(--sky);aspect-ratio:5/3;bottom:calc(var(--sky)*-.1833);left:50%;transform:translateX(-50%);overflow:visible;will-change:transform}
+.eye{position:absolute;left:50%;top:var(--hz);width:0;height:0;transform-style:preserve-3d;pointer-events:none}
+.eye i,.pop,.cut,.cut svg{position:absolute;left:0;top:0;display:block;will-change:transform}
+.pop,.cut{transform-style:preserve-3d}
 .road,.dash,.stone{height:100px;transform-origin:0 0}
-.road{border-inline:4px solid #15161a}
+.road{border-inline:.4vh solid #15161a}
 .dash,.post{background:#fff}
 .stone{border-radius:50%;background:#ffffff40}.stone:nth-child(odd){background:#0000002e}
-.eye .shade{left:0;border-radius:50%;background:#0004;transform:translate(-50%,-50%) rotateX(90deg)}
-.pop svg{transform-origin:50% 97%;overflow:visible;filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff)}
-.jump svg{animation:jump .8s ease-out}
-@keyframes jump{0%,55%,100%{translate:0 0}28%{translate:0 -16%}76%{translate:0 -5%}}
-.fly .tag{left:50%;top:8px;bottom:auto;transform:translateX(-50%);max-width:calc(100% - 16px);text-align:center;width:max-content}
+.eye .shade{border-radius:50%;background:#0004;transform:translate(-50%,-50%) rotateX(90deg)}
+.cut{transform-origin:50% 97%}
+.cut svg{transform-origin:0 0;overflow:visible;--o:#fff;filter:drop-shadow(2px 0 var(--o)) drop-shadow(-2px 0 var(--o)) drop-shadow(0 -2px var(--o)) drop-shadow(0 2px var(--o))}
+.cut svg:not(:last-child){--o:#c9bda6;filter:brightness(0) invert(.74) sepia(.25) drop-shadow(2px 0 var(--o)) drop-shadow(-2px 0 var(--o)) drop-shadow(0 -2px var(--o)) drop-shadow(0 2px var(--o))}
+.spin{animation:spin 1.15s cubic-bezier(.3,.1,.3,1)}
+@keyframes spin{0%{rotate:y 0deg;translate:0 0}45%{translate:0 -14%}100%{rotate:y 360deg;translate:0 0}}
+.hud{position:absolute;inset:0;padding:14px clamp(14px,2vw,28px);display:grid;grid-template:"count leave" auto "sign sign" 1fr "panel panel" auto/1fr auto;gap:10px;align-items:start;pointer-events:none}
+.hud button,.route{pointer-events:auto}
+.hud .btn{background:var(--bg)}.hud .btn.main{background:var(--ink)}
+@media(hover:hover){.hud .btn:hover{background:color-mix(in srgb,var(--ink) 14%,var(--bg))}.hud .btn.main:hover{background:color-mix(in srgb,var(--ink) 82%,var(--bg))}}
+@media(hover:none){.hud .btn:not(.main){background:var(--bg)!important}}
+.count,.sign,.tip{background:var(--ink);color:var(--bg);border-radius:4px}
+.count{grid-area:count;justify-self:start;padding:6px 14px 8px;font-weight:800;font-stretch:80%;font-size:clamp(22px,3vw,40px);line-height:1.1;font-variant-numeric:tabular-nums}
+.leave{grid-area:leave}
+.sign{grid-area:sign;justify-self:center;padding:8px 14px;text-align:center;max-width:min(46ch,100%);line-height:1.3}
+.sign b{display:block;font-size:clamp(17px,1.7vw,22px)}.sign span{font-weight:600;font-size:15px}
+.sign p{margin-top:6px;font-size:16px;line-height:1.4;text-align:start}
+.panel{grid-area:panel;display:grid;gap:8px;max-width:760px;width:100%;margin-inline:auto}
+.tip{justify-self:center;padding:5px 12px;font-size:15px;text-align:center}
+.route{position:relative;height:44px}
+.line{position:absolute;inset:13px 15px;border:3px solid var(--ink);border-radius:9px;background:var(--ink);overflow:hidden}
+.line i,.line b{position:absolute;top:0;bottom:0}.line b{width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 0 1px #15161a}
+.route input{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+.route input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#e2502b;border:4px solid #fff;box-shadow:0 0 0 2px #15161a}
+.route input::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#e2502b;border:4px solid #fff;box-shadow:0 0 0 2px #15161a}
+.drive{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-aspect-ratio:5/4){.hud{grid-template:"count leave" auto "sign sign" 1fr "panel panel" auto/1fr auto}.count{white-space:nowrap}.sign{justify-self:start;text-align:start;max-width:min(36ch,34vw)}}
+@media(max-height:500px) and (min-aspect-ratio:5/4){.hud{padding-block:10px}.panel{max-width:none;grid-template-columns:1fr auto;gap:6px 14px}.tip{grid-column:1/-1}.sign p{font-size:15px}}
 .pane .hero{animation:bob 4s ease-in-out infinite}
 .hop .hero{animation:hop .8s ease-out}
 @keyframes fade{from{opacity:0}}
@@ -282,6 +308,20 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 <div id="list"></div>
 </main>
 
+<dialog id="ride" aria-label="Travel through time">
+  <div class="fly"></div>
+  <div class="hud">
+    <p class="count"></p>
+    <button class="btn leave">Leave</button>
+    <div class="sign"></div>
+    <div class="panel">
+      <p class="tip">Drag the road to drive and look around. Tap a picture to stop there, then drag it to spin it.</p>
+      <div class="route"><div class="line"></div><input type="range" aria-label="Place on the road"></div>
+      <div class="drive"><button class="btn back">Previous</button><button class="btn main play-pause">Pause</button><button class="btn next">Next</button></div>
+    </div>
+  </div>
+</dialog>
+
 <footer class="notes"><div class="wrap">
   <div>
     <h2>How the gaps are worked out</h2>
@@ -492,18 +532,38 @@ let trip = null;                                                   // while trav
 function endTrip() {
   if (!trip) return;
   trip(); trip = null;
-  $('trip').hidden = $('me').hidden = true; $('trip').innerHTML = ''; $('me').style.transition = '';
+  $('trip').hidden = $('me').hidden = true; $('trip').innerHTML = '';
   $('travel').textContent = 'Travel through time';
   $('facts').style.minHeight = $('gap').style.minHeight = '';
   $('gap').setAttribute('aria-live', 'polite'); $('story').setAttribute('aria-live', 'polite');
   $('story').textContent = 'Tap a picture for its story.';
   drawReading();
 }
-function startTrip() {
-  const a = byId[S.a], b = byId[S.b];
-  let road = ALL.slice(Math.min(a.i, b.i), Math.max(a.i, b.i) + 1);
+// The events from one end to the other, thinned out evenly if there are more than `most`.
+function pathOf(a, b, most) {
+  const road = ALL.slice(Math.min(a.i, b.i), Math.max(a.i, b.i) + 1), k = Math.min(road.length, most);
   if (a.i > b.i) road.reverse();
-  const k = Math.min(road.length, 13), stops = Array.from({ length: k }, (_, i) => road[Math.round(i * (road.length - 1) / (k - 1))]);
+  return Array.from({ length: k }, (_, i) => road[Math.round(i * (road.length - 1) / (k - 1))]);
+}
+const sofar = (a, e) => e === a ? 'Setting off' : gapText(measure(a, e)).replace(/^a/, 'A');
+function ride() {
+  const a = byId[S.a], stops = pathOf(a, byId[S.b], 20);
+  $('ride').onclose = () => $('travel').focus({ preventScroll: true });
+  FLIGHT.open($('ride'), stops, {
+    bands: LAYERS.map(l => ({ year: l.year, color: l.c, name: l.name, sub: l.sub })),
+    date: dateText, solemn: e => SOLEMN.includes(e.id),
+    count({ at, next, year }) {
+      if (at >= 0) return sofar(a, stops[at]);
+      // Between events, count in steps no finer than the dates at either end allow.
+      const y = Math.max(1, Math.abs(year - a.year)), err = Math.max(1, measure(a, stops[next]).err);
+      const unit = 10 ** Math.max(Math.floor(Math.log10(y)) - 3, Math.floor(Math.log10(err))), n = Math.round(y / unit) * unit;
+      return n ? words(n, unit) + (n === 1 ? ' year' : ' years') : 'Setting off';
+    }
+  });
+}
+// With reduced motion: one still scene at a time, on the page itself.
+function startTrip() {
+  const a = byId[S.a], b = byId[S.b], stops = pathOf(a, b, 13), k = stops.length;
   $('gap').setAttribute('aria-live', 'off'); $('story').setAttribute('aria-live', 'off');
   // Hold the reading and the facts at their tallest, so the page doesn't jump along the way.
   $('gap').style.minHeight = $('gap').offsetHeight + 'px';
@@ -511,47 +571,22 @@ function startTrip() {
   $('travel').textContent = 'Stop'; $('trip').hidden = false;
   $('me').style.left = pos(a.key) + '%'; $('me').hidden = false;
   const read = text => { if ($('gap').textContent !== text) { $('gap').textContent = text; $('gap').classList.toggle('long', text.length > 26); } };
-  const reading = i => i ? gapText(measure(a, stops[i])).replace(/^a/, 'A') : 'Setting off';
   const arrive = () => { endTrip(); hop($('pb'), S.b); };
-  const sign = e => `${esc(e.name)}<br>${esc(dateText(e))}`;
-  if (!calm()) {
-    let seen = -1, told = 0;
-    $('me').style.transition = 'none';
-    trip = FLIGHT.start($('trip'), stops, {
-      bands: LAYERS.map(l => ({ year: l.year, color: l.c })),
-      label: (i, band) => i < 0 ? `${esc(LAYERS[band].name)}<br>${esc(LAYERS[band].sub)}` : sign(stops[i]),
-      hop: !SOLEMN.includes(b.id),
-      onMove({ i, at, next, year, key }) {
-        $('me').style.left = pos(key) + '%';
-        if (i >= 0 && i !== seen) { seen = i; $('facts').textContent = stops[i].note; $('story').textContent = `Stop ${i + 1} of ${k}`; }
-        if (at >= 0) return read(reading(at));
-        if (performance.now() - told < 70) return;                    // the count is only readable at a steady pace
-        told = performance.now();
-        // Count in steps no finer than the dates at either end allow.
-        const y = Math.max(1, Math.abs(year - a.year)), err = Math.max(1, measure(a, stops[next]).err);
-        const unit = 10 ** Math.max(Math.floor(Math.log10(y)) - 3, Math.floor(Math.log10(err))), n = Math.round(y / unit) * unit;
-        read(n ? words(n, unit) + (n === 1 ? ' year' : ' years') : 'Setting off');
-      },
-      onEnd: arrive
-    });
-    return;
-  }
-  // With reduced motion: one still scene at a time.
   let timer;
   trip = () => clearTimeout(timer);
   const step = i => {
     const e = stops[i];
-    $('trip').insertAdjacentHTML('beforeend', `<div class="shot">${ART.scene(e)}<span class="tag">${sign(e)}</span></div>`);
+    $('trip').insertAdjacentHTML('beforeend', `<div class="shot">${ART.scene(e)}<span class="tag">${esc(e.name)}<br>${esc(dateText(e))}</span></div>`);
     while ($('trip').children.length > 2) $('trip').firstChild.remove();
     $('facts').textContent = e.note;
     $('story').textContent = `Stop ${i + 1} of ${k}`;
-    read(reading(i));
+    read(sofar(a, e));
     $('me').style.left = pos(e.key) + '%';
     timer = setTimeout(() => i + 1 < k ? step(i + 1) : arrive(), i + 1 < k ? 2000 : 2600);
   };
   step(0);
 }
-$('travel').onclick = () => trip ? endTrip() : startTrip();
+$('travel').onclick = () => trip ? endTrip() : calm() ? startTrip() : ride();
 const any = list => list[Math.floor(Math.random() * list.length)];
 $('surprise').onclick = () => {
   const pool = ALL.filter(e => !SOLEMN.includes(e.id) && e.id !== S.a && e.id !== S.b), a = any(pool);

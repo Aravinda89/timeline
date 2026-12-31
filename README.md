@@ -9,7 +9,7 @@ For example, the last mammoths died about 600 years after the Great Pyramid was 
 ## What you can do
 
 - **Measure any two events.** Pick them from the lists, drag the two markers on the ruler, or press From and To beside an event.
-- **Travel through time.** Fly down a 3D road from one event to the other. The events in between pop up beside it, and the years count up as you go. Move the pointer or a finger to look around.
+- **Travel through time.** Ride down a 3D road from one event to the other, with the events in between popping up beside it. Drag to drive forward, back or look around. Tap a picture to stop and read about it, then drag it to spin it. The route map, the buttons and the arrow keys work too.
 - **Play "Which came first?"** Questions get harder as your streak grows.
 - **Put yourself on the timeline.** Add your birth year to measure from it and see how many of these events you have lived through. The year isn't saved or sent anywhere.
 - **See the gap to the next event.** Search or filter by subject, and the gaps update to match the events shown.
