@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Earth events timeline</title>
+<meta name="claude:search" content="An interactive timeline of major events on Earth, from the planet forming to today: extinctions, dinosaurs, mammoths, the Buddha, Jesus, Rome, wars and space flight. Drag two markers or pick any two events to measure the time between them, and read the gap between each neighbouring event. Coloured bands like rock layers, one per age. Also: history timeline, geological time scale, time gap calculator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#131416);--ink:light-dark(#15161a,#f3f1ec);--soft:light-dark(#55575f,#b4b3ae);--line:light-dark(#15161a,#f3f1ec)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Arial Narrow",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:clamp(16px,4vw,40px)}
+
+/* Measuring instrument */
+.top{padding-block:clamp(20px,3vw,40px) 28px}
+h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;font-weight:700;font-stretch:88%;text-wrap:balance}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.pick label{display:grid;gap:4px;font-weight:600;font-size:14px}
+select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:var(--bg);border:2px solid var(--line);border-radius:4px;text-overflow:ellipsis}
+.gapnow{margin-top:18px;font-size:clamp(42px,8.4vw,100px);line-height:.98;font-weight:800;font-stretch:78%;letter-spacing:-.01em}
+.gapnow.long{font-size:clamp(34px,5.6vw,68px)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:12px;color:var(--soft)}
+.facts b{color:var(--ink)}
+
+.ruler{margin-top:26px;position:relative;user-select:none;-webkit-user-select:none}
+.flag{position:relative;height:26px}
+.flag span{position:absolute;white-space:nowrap;font-weight:700;font-size:15px;line-height:24px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.strip{--H:clamp(170px,17vw,200px);position:relative;height:var(--H);cursor:pointer;touch-action:pan-y}
+.layer{position:absolute;inset-block:0;overflow:hidden;padding-block:calc(var(--H)*.16) calc(var(--H)*.22);display:grid;place-items:center;text-align:center;font-weight:700;font-size:15px;line-height:1.1}
+.layer.up span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.layer.two span{white-space:normal;max-height:100%}
+.tick{position:absolute;bottom:0;width:1.5px;height:22%;margin-left:-.75px;opacity:.75}
+.veil{position:absolute;top:-1px;height:calc(var(--H)*.15 + 1px);margin-inline:-1px;box-sizing:content-box;padding-inline:1px;background:var(--bg);pointer-events:none}
+.hand{position:absolute;top:-4px;bottom:-4px;width:44px;margin-left:-22px;padding:0;border:0;background:none;cursor:ew-resize;touch-action:none}
+.hand::before{content:"";position:absolute;inset-block:0;left:19px;width:6px;background:var(--ink);box-shadow:0 0 0 2px var(--bg);border-radius:3px}
+.hand::after{content:"";position:absolute;left:11px;width:22px;height:22px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--bg)}
+#ha::after{top:8px}#hb::after{bottom:8px}
+.axis{position:relative;height:24px;margin-top:6px;font-size:13px;color:var(--soft)}
+.axis span{position:absolute;white-space:nowrap}
+.under{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:14px}
+.seg{display:flex;border:2px solid var(--line);border-radius:4px;overflow:hidden;flex:none}
+.seg button{border:0;background:none;height:42px;padding:0 14px;font-weight:600;cursor:pointer}
+.seg button:focus-visible{outline-offset:-5px}
+[aria-pressed=true]{background:var(--ink)!important;color:var(--bg)!important}
+.under p{flex:1 1 280px;font-size:15px;color:var(--soft);max-width:66ch}
+.try{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.try button,.cats button{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:4px;background:none;cursor:pointer;font-weight:600;font-size:15px;text-align:start}
+.try button:hover,.cats button:hover{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+
+/* Filters */
+.tools{border-top:2px solid var(--line);padding-block:22px}
+.tools h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;font-stretch:88%}
+.tools .row{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:12px;margin-top:14px;align-items:start}
+.cats{display:flex;flex-wrap:wrap;gap:8px}
+#count{margin-top:12px;color:var(--soft)}
+
+/* Layers of time */
+.band{background:light-dark(var(--c),color-mix(in oklab,var(--c) 34%,#101113));color:light-dark(var(--i),#f5f3ee);--in:light-dark(var(--i),#f5f3ee);--on:light-dark(var(--c),color-mix(in oklab,var(--c) 34%,#101113))}
+.band .wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:clamp(16px,4vw,56px);padding-block:30px 0}
+.band header{position:sticky;top:84px;align-self:start;padding-bottom:30px}
+.band h2{font-size:clamp(30px,3.6vw,44px);line-height:1;font-weight:800;font-stretch:78%}
+.band header p{margin-top:8px;max-width:30ch}
+.ev,.gap{position:relative;padding-left:40px}
+.ev{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:2px 20px;align-items:start;padding-block:4px 6px}
+.ev::before,.gap::before{content:"";position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--in);opacity:.55}
+.ev.in::after,.gap.in::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:8px;background:var(--in)}
+.ev.first::after{top:16px}.ev.last::after{bottom:auto;height:16px}
+.ev i{position:absolute;left:4px;top:9px;width:14px;height:14px;border-radius:50%;background:var(--in);z-index:1}
+.ev.first i,.ev.last i{left:-1px;top:4px;width:24px;height:24px;border:5px solid var(--in);background:var(--on)}
+.when{font-weight:600;font-size:15px;line-height:1.35;padding-top:4px}
+.ev h3{font-size:21px;line-height:1.25;font-weight:700;font-stretch:92%}
+.ev p{max-width:60ch}
+.acts{display:flex;gap:6px}
+.acts button{height:44px;padding:0 13px;border:1.5px solid var(--in);border-radius:4px;background:none;cursor:pointer;font-weight:600;font-size:15px}
+.acts button:hover{background:color-mix(in srgb,var(--in) 14%,transparent)}
+.acts [aria-pressed=true]{background:var(--in)!important;color:var(--on)!important}
+.gap{display:flex;align-items:center;min-height:var(--h)}
+.gap span{font-size:18px;font-weight:800;font-stretch:80%;padding:3px 0}
+.gap span::before{content:"";display:inline-block;width:18px;height:2px;margin:0 10px 5px -28px;background:var(--in)}
+.band .ev:last-child{padding-bottom:30px}
+.none{padding-block:40px}
+
+.notes{padding-block:36px 56px;border-top:2px solid var(--line)}
+.notes .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:24px clamp(24px,5vw,72px)}
+.notes h2{font-size:24px;line-height:1.15;font-stretch:88%;margin-bottom:8px}
+.notes ul{margin:0;padding-left:18px}.notes li{margin-bottom:8px}
+.notes a{color:inherit;text-underline-offset:3px}
+
+/* Reading shown while the ruler is off screen */
+.dock{position:fixed;inset:0 0 auto;z-index:5;background:var(--ink);color:var(--bg);transform:translateY(-105%);visibility:hidden;transition:transform .2s}
+.dock.on{transform:none;visibility:visible}
+.dock .wrap{display:flex;align-items:center;gap:4px 20px;min-height:64px;padding-block:8px}
+.dock strong{font-size:clamp(20px,2.6vw,28px);line-height:1.05;font-weight:800;font-stretch:80%}
+.dock span{flex:1;font-size:15px;line-height:1.25}
+.dock button{flex:none;height:44px;padding:0 14px;background:none;border:1.5px solid currentColor;border-radius:4px;font-weight:600;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.dock{transition:none}}
+
+@media(max-width:900px){
+  .band .wrap{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:24px}
+  .band header{position:static;padding-bottom:0}
+  .band header p{max-width:none;margin-top:4px}
+  .notes .wrap{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:640px){
+  .tools .row{grid-template-columns:minmax(0,1fr)}
+  .ev{grid-template-columns:minmax(0,1fr)}
+  .acts{margin-top:6px}
+  .dock .wrap{flex-wrap:wrap;gap:2px 12px}
+  .dock strong{flex:1 1 60%}.dock span{flex:1 1 100%;order:3}
+}
+@media(max-width:480px){
+  .pick{grid-template-columns:minmax(0,1fr);gap:8px}
+  .pick label{grid-template-columns:44px minmax(0,1fr);align-items:center}
+}
+@media(min-width:901px){
+  .band+.band .ev:first-child::before,.ev.in:not(.first):first-child::after{top:-30px}
+  .ev.last:first-child::after{height:46px}
+}
+</style>
+</head>
+<body>
+
+<div class="dock" id="dock" aria-hidden="true"><div class="wrap"><strong id="dgap"></strong><span id="dnames"></span><button id="back" tabindex="-1">Ruler</button></div></div>
+
+<main>
+<section class="top wrap" id="tool">
+  <h1>Measure the time between Earth's major events</h1>
+  <div class="pick">
+    <label for="sa">From<select id="sa"></select></label>
+    <label for="sb">To<select id="sb"></select></label>
+  </div>
+  <p class="gapnow" id="gap" aria-live="polite"></p>
+  <p class="facts" id="facts"></p>
+
+  <div class="ruler">
+    <div class="flag" id="fa"></div>
+    <div class="strip" id="strip">
+      <div id="layers"></div>
+      <div class="veil" id="va"></div><div class="veil" id="vb"></div>
+      <button class="hand" id="ha" role="slider" aria-label="From marker"></button>
+      <button class="hand" id="hb" role="slider" aria-label="To marker"></button>
+    </div>
+    <div class="flag" id="fb" style="margin-top:4px"></div>
+    <div class="axis" id="axis" aria-hidden="true"></div>
+  </div>
+
+  <div class="under">
+    <div class="seg" role="group" aria-label="Ruler scale">
+      <button id="slog" data-scale="log">Stretched</button>
+      <button id="slin" data-scale="lin">True scale</button>
+    </div>
+    <p id="scalenote"></p>
+  </div>
+  <div class="try" id="try" role="group" aria-label="Measurements to try"></div>
+</section>
+
+<section class="tools"><div class="wrap">
+  <h2>Every event, and the gap to the next one</h2>
+  <div class="row">
+    <input class="search" id="q" type="search" placeholder="Search events" aria-label="Search events" autocomplete="off">
+    <div class="cats" id="cats" role="group" aria-label="Show only these subjects"></div>
+  </div>
+  <p id="count" aria-live="polite"></p>
+</div></section>
+
+<div id="list"></div>
+</main>
+
+<footer class="notes"><div class="wrap">
+  <div>
+    <h2>How the gaps are worked out</h2>
+    <ul>
+      <li>Each gap is rounded to match how well the two dates are known. Between two exact days it is given in years, months and days.</li>
+      <li>There is no year 0: 1 BCE is followed directly by 1 CE, and the gaps allow for that.</li>
+      <li>“Traditional” marks a date handed down by custom, such as the founding of Rome in 753 BCE. Evidence does not confirm it.</li>
+      <li>Prehistoric ages are best estimates and shift a little as new finds are dated.</li>
+    </ul>
+  </div>
+  <div>
+    <h2>Sources for the most debated dates</h2>
+    <ul>
+      <li><a href="https://stratigraphy.org/ICSchart/ChronostratChart2024-12.pdf">Geological time chart, 2024</a> (boundaries between ages)</li>
+      <li><a href="https://news.berkeley.edu/2013/02/07/new-evidence-comet-or-asteroid-impact-was-last-straw-for-dinosaurs/">UC Berkeley</a> (dinosaur extinction)</li>
+      <li><a href="https://www.sciencenews.org/article/last-woolly-mammoths-species-extinct">Science News</a> (last mammoths)</li>
+      <li><a href="https://www.mpg.de/11322481/oldest-homo-sapiens-fossils-at-jebel-irhoud-morocco">Max Planck Society</a> (first Homo sapiens)</li>
+      <li><a href="https://www.worldhistory.org/article/493/the-dates-of-the-buddha/">World History Encyclopedia</a> (the Buddha)</li>
+      <li><a href="https://en.wikipedia.org/wiki/Date_of_the_birth_of_Jesus">Wikipedia</a> (birth of Jesus)</li>
+      <li><a href="https://www.nasa.gov/blogs/missions/2026/04/06/artemis-ii-flight-day-6-crew-wraps-historic-lunar-flyby/">NASA</a> (Artemis II)</li>
+    </ul>
+  </div>
+</div></footer>
+
+<script src="events.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const pad = n => String(n).padStart(2, '0');
+const now = new Date();
+const TODAY = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+const EARTH_AGE = 4.54e9, LIFETIME = 73;
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ---------- dates ---------- */
+// Whole years on a line without the missing year 0: 1 BCE = 0, 2 BCE = -1.
+const yearOf = d => d.on ? +d.on.slice(0, 4) : d.ce != null ? d.ce : d.bce != null ? 1 - d.bce : 2000 - d.ago;
+const sortKey = d => yearOf(d) + (d.on ? ((+d.on.slice(5, 7) - 1) * 31 + +d.on.slice(8)) / 373 : 0);
+
+// 66040000 -> "66.04 million"; step is the smallest amount worth showing.
+function words(v, step) {
+  if (v < 1e6) return Math.round(v).toLocaleString('en-US');
+  const unit = v >= 1e9 ? 1e9 : 1e6;
+  const dp = Math.min(3, Math.max(0, Math.ceil(Math.log10(unit / step) - 1e-9)));
+  return (+(v / unit).toFixed(dp)).toLocaleString('en-US') + (unit === 1e9 ? ' billion' : ' million');
+}
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+
+function dateText(e) {
+  if (e.on) { const [y, m, d] = e.on.split('-').map(Number); return d + ' ' + MONTHS[m - 1] + ' ' + y; }
+  if (e.ago) return 'About ' + words(e.ago, e.ago / 1000) + ' years ago';
+  return (e.err ? 'About ' : '') + (e.bce ? e.bce + ' BCE' : e.ce < 1000 ? e.ce + ' CE' : e.ce) + (e.trad ? ' (traditional)' : '');
+}
+
+function calendarGap(a, b) {
+  const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number);
+  let y = y2 - y1, m = m2 - m1, d = d2 - d1;
+  if (d < 0) { m--; d += new Date(y2, m2 - 1, 0).getDate(); }
+  if (m < 0) { y--; m += 12; }
+  const parts = [[y, 'year'], [m, 'month'], [d, 'day']].filter(p => p[0]).map(p => plural(...p));
+  return parts.join(', ') || 'Same day';
+}
+
+function measure(p, q) {
+  const [a, b] = p.key <= q.key ? [p, q] : [q, p];
+  if (a === b) return { text: 'No gap', years: 0, err: 0 };
+  if (a.on && b.on) return { text: calendarGap(a.on, b.on), years: b.key - a.key, err: 0, exact: true };
+  const years = b.year - a.year, err = Math.hypot(a.err || 0, b.err || 0);
+  let step = err ? 10 ** Math.floor(Math.log10(err)) : 1;
+  if (err) step = Math.max(step, 10 ** (Math.floor(Math.log10(Math.max(years, 1))) - 3));
+  let n = Math.round(years / step) * step;
+  if (!n && years) { step = 1; n = years; }
+  const text = n ? words(n, step) + (n === 1 ? ' year' : ' years') : 'Same year';
+  return { text, years, err };
+}
+
+/* ---------- data ---------- */
+const ALL = [...EVENTS, { id: 'today', name: 'Today', on: TODAY, note: '' }]
+  .map(e => ({ ...e, year: yearOf(e), key: sortKey(e) })).sort((a, b) => a.key - b.key);
+const LAYERS = BANDS.map(b => ({ ...b, year: yearOf(b.start) }));
+ALL.forEach((e, i) => { e.i = i; e.band = LAYERS.findLastIndex(b => b.year <= e.year); });
+const byId = Object.fromEntries(ALL.map(e => [e.id, e]));
+const NOWKEY = byId.today.key, OLDEST = LAYERS[0].year;
+
+const PRESETS = [['dinoend', 'mammoth', 'Dinosaurs to last mammoths'], ['pyramid', 'mammoth', 'Great Pyramid to last mammoths'], ['buddha', 'christ', 'Buddha to Christ'], ['rome', 'romefall', 'Rome\'s rise to its fall'], ['flight', 'moonlanding', 'First flight to the Moon'], ['dinosaurs', 'dinoend', 'How long dinosaurs lasted'], ['christ', 'today', 'Christ to today']];
+
+const S = { a: 'dinoend', b: 'mammoth', scale: 'log', q: '', cats: [] };
+const KEY = 'earth-timeline';
+function load(o) {
+  if (!o) return;
+  if (byId[o.a]) S.a = o.a;
+  if (byId[o.b]) S.b = o.b;
+  if (o.scale === 'lin' || o.scale === 'log') S.scale = o.scale;
+  if (typeof o.q === 'string') S.q = o.q;
+  if (Array.isArray(o.cats)) S.cats = o.cats.filter(c => CATS[c]);
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ a: S.a, b: S.b, scale: S.scale })); } catch {} }
+
+/* ---------- ruler ---------- */
+const L0 = 1, L1 = Math.log10(NOWKEY - OLDEST + 10);
+function pos(key) {
+  const ago = Math.max(0, NOWKEY - key);
+  return 100 * (S.scale === 'log' ? 1 - (Math.log10(ago + 10) - L0) / (L1 - L0) : 1 - ago / (NOWKEY - OLDEST));
+}
+const place = p => `left:${p}%;transform:translateX(-${p}%)`;
+
+function drawRuler() {
+  const w = $('strip').clientWidth;
+  $('layers').innerHTML = LAYERS.map((b, i) => {
+    const l = pos(b.year), r = i + 1 < LAYERS.length ? pos(LAYERS[i + 1].year) : 100, px = (r - l) / 100 * w;
+    const up = px < 118, label = px >= 19 ? `<span>${esc(b.name)}</span>` : '';
+    return `<div class="layer${up ? ' up' : ''}${up && px >= 42 ? ' two' : ''}" title="${esc(b.name)}" style="left:${l}%;width:${r - l + .05}%;background:${b.c};color:${b.i}">${label}</div>`;
+  }).join('') + ALL.map(e => `<div class="tick" style="left:${pos(e.key)}%;background:${LAYERS[e.band].i}"></div>`).join('');
+  const marks = S.scale === 'log'
+    ? [[4.54e9, '4.5 billion'], [1e8, '100 million'], [1e6, '1 million'], [1e4, '10,000'], [1e3, '1,000'], [100, '100'], [0, 'today']]
+    : [[4.54e9, '4.5 billion'], [3e9, '3 billion'], [2e9, '2 billion'], [1e9, '1 billion'], [0, 'today']];
+  const show = w < 620 && S.scale === 'log' ? marks.filter((m, i) => ![1, 4, 5].includes(i)) : marks;
+  $('axis').innerHTML = show.map(([ago, t], i) => `<span style="${place(pos(NOWKEY - ago))}">${t}${i === 0 ? ' years ago' : ''}</span>`).join('');
+  $('scalenote').textContent = S.scale === 'log'
+    ? 'Recent time is stretched so that every age can be seen. Drag either marker, or use the arrow keys on it.'
+    : 'Every centimetre covers the same number of years. All of human history is squeezed into the right-hand edge.';
+  for (const b of document.querySelectorAll('[data-scale]')) b.setAttribute('aria-pressed', b.dataset.scale === S.scale);
+}
+
+function dayText(years) {
+  const s = years / EARTH_AGE * 86400;
+  const min = Math.round(s / 60), sec = Math.round(s);
+  if (min >= 60) return plural(Math.floor(min / 60), 'hour') + ' ' + plural(min % 60, 'minute');
+  if (sec >= 60) return plural(Math.floor(sec / 60), 'minute') + ' ' + plural(sec % 60, 'second');
+  if (s >= 1) return +s.toFixed(1) + ' seconds';
+  if (s >= .001) return +s.toPrecision(1) + ' seconds';
+  return 'under a thousandth of a second';
+}
+
+function drawReading() {
+  const a = byId[S.a], b = byId[S.b], m = measure(a, b), g = $('gap');
+  const about = m.err && m.years ? 'About ' : '';
+  g.textContent = about + m.text;
+  g.classList.toggle('long', g.textContent.length > 26);
+  const facts = [];
+  if (m.err && m.years) facts.push(m.err >= m.years
+    ? '<b>Too close to be sure:</b> the two dates overlap'
+    : `Give or take <b>${words(+m.err.toPrecision(1), m.err / 10)} ${Math.round(m.err) === 1 ? 'year' : 'years'}</b>`);
+  if (a.trad || b.trad) facts.push('Uses a <b>traditional date</b>');
+  if (m.years >= 1) {
+    const lives = m.years / LIFETIME;
+    facts.push(`If Earth's story were one day: <b>${dayText(m.years)}</b>`);
+    if (lives >= 1.5) facts.push(`About <b>${words(+lives.toPrecision(2), lives / 100)}</b> lifetimes of ${LIFETIME} years`);
+  }
+  const between = Math.max(0, Math.abs(a.i - b.i) - 1);
+  if (a !== b) facts.push(`<b>${between || 'No'}</b> listed ${between === 1 ? 'event' : 'events'} in between`);
+  $('facts').innerHTML = facts.map(f => `<span>${f}</span>`).join('');
+
+  const pa = pos(a.key), pb = pos(b.key), lo = Math.min(pa, pb), hi = Math.max(pa, pb);
+  $('ha').style.left = pa + '%'; $('hb').style.left = pb + '%';
+  $('va').style.cssText = `left:0;width:${lo}%`; $('vb').style.cssText = `right:0;width:${100 - hi}%`;
+  $('fa').innerHTML = `<span style="${place(pa)}">${esc(a.name)}</span>`;
+  $('fb').innerHTML = `<span style="${place(pb)}">${esc(b.name)}</span>`;
+  for (const [h, e] of [['ha', a], ['hb', b]]) {
+    $(h).setAttribute('aria-valuemin', 0); $(h).setAttribute('aria-valuemax', ALL.length - 1);
+    $(h).setAttribute('aria-valuenow', e.i); $(h).setAttribute('aria-valuetext', e.name + ', ' + dateText(e));
+  }
+  $('sa').value = S.a; $('sb').value = S.b;
+  $('dgap').textContent = about + m.text;
+  $('dnames').textContent = a.name + ' to ' + b.name;
+  for (const t of $('try').children) t.setAttribute('aria-pressed', t.dataset.a === S.a && t.dataset.b === S.b);
+  markList();
+}
+
+/* ---------- list ---------- */
+function visible() {
+  const q = S.q.trim().toLowerCase();
+  return ALL.filter(e => e.id === 'today' ? !q && !S.cats.length
+    : (!S.cats.length || S.cats.includes(e.cat)) && (!q || (e.name + ' ' + e.note + ' ' + dateText(e)).toLowerCase().includes(q)));
+}
+
+function drawList() {
+  const show = visible(), html = LAYERS.map(() => '');
+  show.forEach((e, k) => {
+    const next = show[k + 1];
+    html[e.band] += `<article class="ev" data-i="${e.i}"><i></i><div class="when">${esc(dateText(e))}</div>
+      <div><h3>${esc(e.name)}</h3><p>${esc(e.note)}</p></div>
+      <div class="acts"><button data-end="a" data-id="${e.id}" aria-label="Measure from ${esc(e.name)}">From</button><button data-end="b" data-id="${e.id}" aria-label="Measure to ${esc(e.name)}">To</button></div></article>`;
+    if (next) {
+      const m = measure(e, next), h = 40 + 9 * Math.log10(m.years + 1);
+      html[e.band] += `<div class="gap" data-i="${e.i}" data-j="${next.i}" style="--h:${h.toFixed(0)}px"><span>${m.err && m.years ? 'About ' + m.text : m.text}</span></div>`;
+    }
+  });
+  $('list').innerHTML = LAYERS.map((b, i) => html[i] && `<section class="band" style="--c:${b.c};--i:${b.i}"><div class="wrap"><header><h2>${esc(b.name)}</h2><p>${esc(b.sub)}</p></header><div>${html[i]}</div></div></section>`).join('')
+    || '<p class="wrap none">No event matches. Try a shorter word, or turn a subject off.</p>';
+  const n = show.filter(e => e.id !== 'today').length;
+  $('count').textContent = n === EVENTS.length
+    ? n + ' events. Press From and To on any two to measure between them.'
+    : `Showing ${n} of ${EVENTS.length} events. Gaps now run between the events shown.`;
+  for (const b of $('cats').children) b.setAttribute('aria-pressed', S.cats.includes(b.dataset.cat));
+  markList();
+}
+
+function markList() {
+  const x = byId[S.a].i, y = byId[S.b].i, lo = Math.min(x, y), hi = Math.max(x, y);
+  for (const el of $('list').querySelectorAll('.ev')) {
+    const i = +el.dataset.i;
+    el.classList.toggle('in', i >= lo && i <= hi && lo !== hi);
+    el.classList.toggle('first', i === lo); el.classList.toggle('last', i === hi && lo !== hi);
+  }
+  for (const el of $('list').querySelectorAll('.gap')) el.classList.toggle('in', +el.dataset.i >= lo && +el.dataset.j <= hi);
+  for (const b of $('list').querySelectorAll('[data-end]')) b.setAttribute('aria-pressed', S[b.dataset.end] === b.dataset.id);
+}
+
+/* ---------- controls ---------- */
+function set(end, id) { if (S[end] !== id) { S[end] = id; save(); drawReading(); } }
+
+const options = LAYERS.map((b, i) => `<optgroup label="${esc(b.name)}">${ALL.filter(e => e.band === i).map(e => `<option value="${e.id}">${esc(e.name)}</option>`).join('')}</optgroup>`).join('');
+$('sa').innerHTML = $('sb').innerHTML = options;
+$('sa').onchange = e => set('a', e.target.value);
+$('sb').onchange = e => set('b', e.target.value);
+$('try').innerHTML = PRESETS.map(([a, b, t]) => `<button data-a="${a}" data-b="${b}">${esc(t)}</button>`).join('');
+$('try').onclick = e => { const t = e.target.closest('button'); if (t) { S.a = t.dataset.a; S.b = t.dataset.b; save(); drawReading(); } };
+$('cats').innerHTML = Object.entries(CATS).map(([k, t]) => `<button data-cat="${k}">${esc(t)}</button>`).join('');
+$('cats').onclick = e => {
+  const c = e.target.closest('button')?.dataset.cat; if (!c) return;
+  S.cats = S.cats.includes(c) ? S.cats.filter(x => x !== c) : [...S.cats, c]; drawList();
+};
+$('q').oninput = e => { S.q = e.target.value; drawList(); };
+$('list').onclick = e => { const b = e.target.closest('[data-end]'); if (b) set(b.dataset.end, b.dataset.id); };
+for (const b of document.querySelectorAll('[data-scale]')) b.onclick = () => { S.scale = b.dataset.scale; save(); drawRuler(); drawReading(); };
+$('back').onclick = () => $('tool').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+
+let drag = null;
+function nearest(clientX) {
+  const r = $('strip').getBoundingClientRect(), p = (clientX - r.left) / r.width * 100;
+  return ALL.reduce((best, e) => Math.abs(pos(e.key) - p) < Math.abs(pos(best.key) - p) ? e : best);
+}
+$('strip').onpointerdown = e => {
+  const r = $('strip').getBoundingClientRect(), p = (e.clientX - r.left) / r.width * 100;
+  const da = Math.abs(pos(byId[S.a].key) - p), db = Math.abs(pos(byId[S.b].key) - p);
+  drag = da < db ? 'a' : 'b';
+  $('strip').setPointerCapture(e.pointerId);
+  $('h' + drag).focus({ preventScroll: true, focusVisible: false });
+  e.preventDefault();
+  set(drag, nearest(e.clientX).id);
+};
+$('strip').onpointermove = e => { if (drag) set(drag, nearest(e.clientX).id); };
+$('strip').onpointerup = $('strip').onpointercancel = () => { drag = null; };
+for (const end of ['a', 'b']) $('h' + end).onkeydown = e => {
+  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, Home: -1e9, End: 1e9 }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  set(end, ALL[Math.min(ALL.length - 1, Math.max(0, byId[S[end]].i + d))].id);
+};
+
+function start(saved) {
+  try { load(JSON.parse(localStorage.getItem(KEY))); } catch {}
+  load(saved);
+  $('q').value = S.q;
+  drawRuler(); drawReading(); drawList();
+  const sizeWatch = new ResizeObserver(drawRuler); sizeWatch.observe($('strip'));
+  const dockWatch = new IntersectionObserver(([x]) => {
+    const on = !x.isIntersecting && x.boundingClientRect.top < 0;
+    $('dock').classList.toggle('on', on); $('dock').setAttribute('aria-hidden', !on); $('back').tabIndex = on ? 0 : -1;
+  });
+  dockWatch.observe($('tool'));
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ ...S }));
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script>
+</body>
+</html>
