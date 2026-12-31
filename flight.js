@@ -4,7 +4,7 @@
 const FLIGHT = (() => {
   const LENS = 2, EYE = .37;                    // focal length, eye height
   const FOCUS = 2.15, FAR = 9, ROAD_END = 40;   // where an event is "reached", where it first shows, how far the road runs
-  const SHEETS = 5, THICK = .019;               // each cut-out is a stack of sheets, so it has real thickness
+  const SHEETS = 9, THICK = .0095;              // each cut-out is a stack of sheets, so it has real thickness
   const MARKS = 14, GAP = .8, STONES = 34, SPREAD = .27;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const smooth = t => (t = clamp(t, 0, 1)) * t * (3 - 2 * t);
@@ -52,15 +52,20 @@ const FLIGHT = (() => {
       begin = -Math.max(FOCUS, (side + .54) * LENS * 2 * u / W);        // far enough back to see all of the first drawing
       const full = Math.min(1, 1000 / (u * devicePixelRatio));          // no sheet needs more than about 1,000 pixels across
       const flat = (cls, w, style = '') => `<i class="${cls}" style="width:${px(w)};${style}"></i>`;
-      const sheets = e => Array.from({ length: SHEETS }, (_, k) => { const res = k && k < SHEETS - 1 ? full / 2 : full; return ART.cut(e, `width:${px(res)};height:${px(.8 * res)};transform:translateZ(${px((k - SHEETS + 1) * THICK)}) scale(${1 / res})`); }).join('');
+      const sheets = e => Array.from({ length: SHEETS }, (_, k) => { const res = k && k < SHEETS - 1 ? full / 3 : full; return ART.cut(e, `--w:${(2 * res).toFixed(2)}px;width:${px(res)};height:${px(.8 * res)};transform:translateZ(${px((k - SHEETS + 1) * THICK)}) scale(${1 / res})`); }).join('');
       el.style.setProperty('--hz', hz.toFixed(1) + 'px');
       el.style.setProperty('--sky', Math.max(u, hz / .8167).toFixed(1) + 'px');
       el.style.perspective = px(LENS);
       el.innerHTML = `<div class="lands"></div>
         <div class="eye">${flat('stone', .16).repeat(STONES)}${roads.map(r => flat('road', half * 2, `background:${r.color}`)).join('')}${flat('dash', .05).repeat(MARKS)}</div>
-        <div class="eye">${flat('post', .035, `height:${px(.13)};margin-top:${px(-.13)}`).repeat(MARKS * 2)}${stops.map(e => `<div class="pop"><i class="shade" style="width:${px(.8)};height:${px(.26)}"></i><div class="cut" style="width:${px(1)};height:${px(.8)};margin:${px(-.775)} 0 0 ${px(-.5)}">${sheets(e)}</div></div>`).join('')}</div>`;
+        <div class="eye">${flat('post', .035, `height:${px(.13)};margin-top:${px(-.13)}`).repeat(MARKS * 2)}${stops.map(e => `<div class="pop"><i class="shade" style="width:${px(.8)};height:${px(.26)}"></i><div class="cut" style="width:${px(1)};height:${px(.8)};margin:${px(-.775)} 0 0 ${px(-.5)}">${sheets(e)}<i class="spine" style="width:${px((SHEETS - 1) * THICK)}"></i></div></div>`).join('')}</div>`;
       const all = s => [...el.querySelectorAll(s)];
       parts = { eyes: all('.eye'), roads: all('.road'), dashes: all('.dash'), stones: all('.stone'), posts: all('.post'), pops: all('.pop'), lands: el.firstElementChild };
+      // The solid edge of each cut-out, seen when it's side-on: as tall as its drawing.
+      parts.pops.forEach(p => {
+        const b = p.querySelector('use').getBBox(), t = (SHEETS - 1) * THICK;
+        Object.assign(p.querySelector('.spine').style, { top: px(b.y / 200), height: px(b.height / 200), left: px((b.x + b.width / 2) / 200 - t / 2), transform: `translateZ(${px(-t / 2)}) rotateY(90deg)` });
+      });
       scenery = null;
       // The route map: the same road seen from above.
       slider.min = begin; slider.max = goal(last); slider.step = 'any';
@@ -71,7 +76,7 @@ const FLIGHT = (() => {
     /* ---------- where we are and where we're heading ---------- */
     // tour: driving to the end. go: driving to one event. seek: following the route map. free: stopped, or rolling after a drag.
     let mode = 'tour', target = last, c = 0, seekTo = 0, roll = 0, warm = -1.3, pace = 1, t = 0, before = 0, told = 0;
-    let drag = null, hand = null, looked = 0,                           // hand: the picture being spun, { i, deg, v }
+    let drag = null, hand = null, looked = 0,                           // hand: the picture being spun, { i, deg, v, hop }
        sway = 0, turn = 0;
     const driving = () => mode === 'tour' || mode === 'go';
     const slow = c => { const s = c + FOCUS, j = seg(s), near = Math.min(Math.abs(s - at[j]), Math.abs(at[j + 1] - s)); return 1.5 + 9 * smooth((near - .5) / 5); };
@@ -82,11 +87,7 @@ const FLIGHT = (() => {
     }
     const go = i => { warm = 0; setMode('go', clamp(i, 0, last)); };
     const touched = () => { tip.hidden = true; };
-    function cheer(i) {
-      const card = parts.pops[i].lastElementChild;
-      if (solemn(stops[i])) return;
-      card.classList.remove('spin'); void card.offsetWidth; card.classList.add('spin');
-    }
+    function cheer(i) { if (!solemn(stops[i])) hand = { i, deg: 0, v: 0, hop: 0 }; }     // one turn and a little hop
 
     /* ---------- draw one moment ---------- */
     const lay = (node, x, from, to) => {        // lay a strip on the ground, from one distance to another
@@ -109,8 +110,12 @@ const FLIGHT = (() => {
         const [shade, cut] = p.children, o = Math.min(1, (FAR - z) / .8, (z - .3) / .5).toFixed(3);
         p.style.transform = `translate3d(${px(sideOf(i) * side)},${px(EYE)},${px(-z)}) rotateY(${-sideOf(i) * 16}deg)`;
         shade.style.opacity = o;
-        for (const sheet of cut.children) sheet.style.opacity = o;
-        cut.style.transform = `rotateX(${(88 * (1 - spring((6.4 - z) / 1.7))).toFixed(2)}deg) rotateY(${hand?.i === i ? hand.deg.toFixed(1) : 0}deg)`;
+        // How squarely the picture faces us: 1 is face on, 0 is edge on.
+        const held = hand?.i === i ? hand : null, face = Math.abs(Math.cos(((held?.deg || 0) - sideOf(i) * 16) * Math.PI / 180 + Math.atan2(sideOf(i) * side, z)));
+        shade.style.transform = `translate(-50%,-50%) rotateX(90deg) scaleX(${Math.max(.12, face).toFixed(3)})`;
+        for (const sheet of cut.children) sheet.style.opacity = face < .05 ? 0 : o;
+        cut.lastElementChild.style.opacity = face < .3 ? o : 0;
+        cut.style.transform = `translateY(${px(held?.hop ? -.1 * Math.sin(Math.PI * held.hop) : 0)}) rotateX(${(88 * (1 - spring((6.4 - z) / 1.7))).toFixed(2)}deg) rotateY(${held ? held.deg.toFixed(1) : 0}deg)`;
       });
     }
 
@@ -155,7 +160,10 @@ const FLIGHT = (() => {
       const still = (!drag || drag.spin) && mode === 'free' && Math.abs(roll) < .25;
 
       // A picture spun by hand slows down and comes to rest facing the front.
-      if (hand && !drag?.spin) {
+      if (hand?.hop != null) {
+        hand.hop += dt / 1.15; hand.deg = 360 * smooth(hand.hop);
+        if (hand.hop >= 1) hand = null;
+      } else if (hand && !drag?.spin) {
         const idle = Math.abs(hand.v) < 90;
         hand.deg += hand.v * dt + (idle ? (360 * Math.round(hand.deg / 360) - hand.deg) * Math.min(1, dt * 4) : 0);
         hand.v *= Math.exp(-dt * (idle ? 5 : 1.4));
