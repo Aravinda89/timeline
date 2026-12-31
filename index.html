@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Earth events timeline</title>
-<meta name="claude:search" content="An interactive timeline of major events on Earth, from the planet forming to today: extinctions, dinosaurs, mammoths, the Buddha, Jesus, Rome, wars and space flight. Pick any two events to measure the time between them, travel through the years in between, play a which-came-first quiz, or add your birth year. Every event has a flat, colourful drawing, above bands like rock layers. Also: history timeline, history quiz, time gap calculator.">
+<meta name="claude:search" content="An interactive timeline of major events on Earth, from the planet forming to today: extinctions, dinosaurs, mammoths, the Buddha, Jesus, Rome, wars and space flight. Pick any two events to measure the time between them, fly down a 3D road through the years in between, play a which-came-first quiz, or add your birth year. Every event has a flat, colourful drawing, above bands like rock layers. Also: history timeline, history quiz, time gap calculator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,6 +42,24 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 .trip{position:absolute;inset:0;overflow:hidden}
 .trip .tag{font-size:17px}
 .shot{position:absolute;inset:0;animation:fade .35s}
+/* The 3D flight (flight.js) */
+.fly,.lands{position:absolute;inset:0}
+.fly{overflow:hidden;touch-action:pan-y;perspective-origin:50% var(--hz)}
+.land{position:absolute;inset:0 -20%;animation:fade .7s}
+.far{position:absolute;inset:0 0 auto;height:60%;overflow:hidden}
+.far svg{position:absolute;height:166.7%;aspect-ratio:5/3;bottom:-30.6%;left:50%;transform:translateX(-50%);overflow:visible}
+.eye{position:absolute;left:50%;top:var(--hz);width:0;height:0;transform-style:preserve-3d}
+.eye i,.pop,.pop svg{position:absolute;left:0;top:0;display:block;will-change:transform}
+.pop{transform-style:preserve-3d}
+.road,.dash,.stone{height:100px;transform-origin:0 0}
+.road{border-inline:4px solid #15161a}
+.dash,.post{background:#fff}
+.stone{border-radius:50%;background:#ffffff40}.stone:nth-child(odd){background:#0000002e}
+.eye .shade{left:0;border-radius:50%;background:#0004;transform:translate(-50%,-50%) rotateX(90deg)}
+.pop svg{transform-origin:50% 97%;overflow:visible;filter:drop-shadow(2px 0 #fff) drop-shadow(-2px 0 #fff) drop-shadow(0 -2px #fff)}
+.jump svg{animation:jump .8s ease-out}
+@keyframes jump{0%,55%,100%{translate:0 0}28%{translate:0 -16%}76%{translate:0 -5%}}
+.fly .tag{left:50%;top:8px;bottom:auto;transform:translateX(-50%);max-width:calc(100% - 16px);text-align:center;width:max-content}
 .pane .hero{animation:bob 4s ease-in-out infinite}
 .hop .hero{animation:hop .8s ease-out}
 @keyframes fade{from{opacity:0}}
@@ -166,6 +184,7 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 @media(max-width:640px){
   .tools .row,.cap{grid-template-columns:minmax(0,1fr)}
   .go .btn{flex:1 1 auto}
+  .stage{height:212px}.trip .tag{font-size:15px}
   .pane .tag{top:8px;bottom:auto;left:8px;max-width:calc(100% - 16px)}
   .ev{display:block}
   .ev .thumb{position:absolute;right:0;top:4px;width:74px;height:62px}
@@ -290,6 +309,7 @@ select,.search{width:100%;height:46px;padding:0 12px;font-size:16px;background:v
 
 <script src="events.js"></script>
 <script src="art.js"></script>
+<script src="flight.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -467,11 +487,12 @@ for (const id of ['pa', 'pb']) $(id).onclick = () => {
   hop($(id), e.id);
 };
 
-let trip = null;
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+let trip = null;                                                   // while travelling: the function that stops it
 function endTrip() {
   if (!trip) return;
-  clearTimeout(trip); trip = null;
-  $('trip').hidden = $('me').hidden = true; $('trip').innerHTML = '';
+  trip(); trip = null;
+  $('trip').hidden = $('me').hidden = true; $('trip').innerHTML = ''; $('me').style.transition = '';
   $('travel').textContent = 'Travel through time';
   $('facts').style.minHeight = $('gap').style.minHeight = '';
   $('gap').setAttribute('aria-live', 'polite'); $('story').setAttribute('aria-live', 'polite');
@@ -489,16 +510,44 @@ function startTrip() {
   $('facts').style.minHeight = Math.max($('facts').offsetHeight, ...stops.map(e => { $('facts').textContent = e.note; return $('facts').offsetHeight; })) + 'px';
   $('travel').textContent = 'Stop'; $('trip').hidden = false;
   $('me').style.left = pos(a.key) + '%'; $('me').hidden = false;
+  const read = text => { if ($('gap').textContent !== text) { $('gap').textContent = text; $('gap').classList.toggle('long', text.length > 26); } };
+  const reading = i => i ? gapText(measure(a, stops[i])).replace(/^a/, 'A') : 'Setting off';
+  const arrive = () => { endTrip(); hop($('pb'), S.b); };
+  const sign = e => `${esc(e.name)}<br>${esc(dateText(e))}`;
+  if (!calm()) {
+    let seen = -1, told = 0;
+    $('me').style.transition = 'none';
+    trip = FLIGHT.start($('trip'), stops, {
+      bands: LAYERS.map(l => ({ year: l.year, color: l.c })),
+      label: (i, band) => i < 0 ? `${esc(LAYERS[band].name)}<br>${esc(LAYERS[band].sub)}` : sign(stops[i]),
+      hop: !SOLEMN.includes(b.id),
+      onMove({ i, at, next, year, key }) {
+        $('me').style.left = pos(key) + '%';
+        if (i >= 0 && i !== seen) { seen = i; $('facts').textContent = stops[i].note; $('story').textContent = `Stop ${i + 1} of ${k}`; }
+        if (at >= 0) return read(reading(at));
+        if (performance.now() - told < 70) return;                    // the count is only readable at a steady pace
+        told = performance.now();
+        // Count in steps no finer than the dates at either end allow.
+        const y = Math.max(1, Math.abs(year - a.year)), err = Math.max(1, measure(a, stops[next]).err);
+        const unit = 10 ** Math.max(Math.floor(Math.log10(y)) - 3, Math.floor(Math.log10(err))), n = Math.round(y / unit) * unit;
+        read(n ? words(n, unit) + (n === 1 ? ' year' : ' years') : 'Setting off');
+      },
+      onEnd: arrive
+    });
+    return;
+  }
+  // With reduced motion: one still scene at a time.
+  let timer;
+  trip = () => clearTimeout(timer);
   const step = i => {
-    const e = stops[i], m = measure(a, e);
-    $('trip').insertAdjacentHTML('beforeend', `<div class="shot">${ART.scene(e)}<span class="tag">${esc(e.name)}<br>${esc(dateText(e))}</span></div>`);
+    const e = stops[i];
+    $('trip').insertAdjacentHTML('beforeend', `<div class="shot">${ART.scene(e)}<span class="tag">${sign(e)}</span></div>`);
     while ($('trip').children.length > 2) $('trip').firstChild.remove();
     $('facts').textContent = e.note;
     $('story').textContent = `Stop ${i + 1} of ${k}`;
-    $('gap').textContent = i ? gapText(m).replace(/^a/, 'A') : 'Setting off';
-    $('gap').classList.toggle('long', $('gap').textContent.length > 26);
+    read(reading(i));
     $('me').style.left = pos(e.key) + '%';
-    trip = setTimeout(() => { if (i + 1 < k) step(i + 1); else { endTrip(); hop($('pb'), S.b); } }, i + 1 < k ? 2000 : 2600);
+    timer = setTimeout(() => i + 1 < k ? step(i + 1) : arrive(), i + 1 < k ? 2000 : 2600);
   };
   step(0);
 }
@@ -622,7 +671,7 @@ function markList() {
 /* ---------- controls ---------- */
 function set(end, id) { if (S[end] !== id) { endTrip(); S[end] = id; save(); drawReading(); } }
 function pair(a, b) { endTrip(); S.a = a; S.b = b; save(); drawReading(); }
-function toTool() { $('tool').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+function toTool() { $('tool').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }
 $('sa').onchange = e => set('a', e.target.value);
 $('sb').onchange = e => set('b', e.target.value);
 $('try').innerHTML = PRESETS.map(([a, b, t]) => `<button data-a="${a}" data-b="${b}">${esc(t)}</button>`).join('');
@@ -669,7 +718,7 @@ function start(saved) {
   load(saved);
   $('q').value = S.q; $('born').value = S.you || '';
   drawRuler(); drawReading(); drawList(); ask(); showMine();
-  const sizeWatch = new ResizeObserver(drawRuler); sizeWatch.observe($('strip'));
+  const sizeWatch = new ResizeObserver(() => { endTrip(); drawRuler(); }); sizeWatch.observe($('strip'));
   const dockWatch = new IntersectionObserver(([x]) => {
     const on = !x.isIntersecting && x.boundingClientRect.top < 0;
     $('dock').classList.toggle('on', on); $('dock').setAttribute('aria-hidden', !on); $('back').tabIndex = on ? 0 : -1;

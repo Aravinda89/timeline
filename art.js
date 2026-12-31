@@ -110,6 +110,9 @@ const ART = (() => {
     moonland: ['#05070f', '#141a33', [stars, c(320, 60, 20, '#4d9fd6') + p('M320 40a20 20 0 0 1 0 40a27 27 0 0 0 0-40z', '#000', 'opacity=".45"'), floor(196, '#b9b6ae'), e(90, 216, 34, 6, '#98958d') + e(300, 226, 46, 7, '#98958d')]]
   };
 
+  // Ground colours, for the 3D flight.
+  const GROUND = { 0: '#2a0b10', 1: '#3d8492', 2: '#3f7440', 3: '#3d7f5f', 4: '#b89c38', 5: '#e6eff6', 6: '#cf8c42', 7: '#3f6650', 8: '#20242f', space: '#141b40', sea: '#d9bf85', moonland: '#b9b6ae' };
+
   // Event id: [drawing, backdrop]. Without a backdrop, the event uses the one for its age.
   const PICK = {
     earth: ['hot', 'space'], moon: ['moon', 'space'], zircon: ['crystal'], firstlife: ['mounds', 1], oxygen: ['bubbles', 'sea'], eukaryote: ['cell', 'sea'], snowball: ['ice', 'space'], ediacaran: ['frond', 'sea'],
@@ -124,13 +127,16 @@ const ART = (() => {
     ww1: ['poppy', 7], flu: ['virus', 7], penicillin: ['dish', 7], ww2: ['poppy', 7], hiroshima: ['crane', 7], india: ['chakra', 4], dna: ['dna'], gagarin: ['rocket', 'space'], moonlanding: ['lander', 'moonland'], smallpox: ['syringe', 1],
     chernobyl: ['candle'], berlin: ['slab', 4], web: ['globe'], sept11: ['candle'], tsunami: ['candle'], covid: ['candle'], artemis: ['rocket', 'space'], today: ['globe'], you: ['cake', 4]
   };
-  const pick = ev => { const [s, b] = PICK[ev.id] || ['scroll']; return { s, b: B[b ?? ev.band] }; };
+  const pick = ev => { const [s, k] = PICK[ev.id] || ['scroll'], key = k ?? ev.band; return { s, key, b: B[key] }; };
 
   return {
     // One hidden block with every drawing, so each can be reused cheaply.
     symbols: () => `<svg width="0" height="0" style="position:absolute" aria-hidden="true">${Object.entries(S).map(([k, v]) => `<symbol id="art-${k}" viewBox="0 0 200 160" overflow="visible">${v}</symbol>`).join('')}</svg>`,
     scene: ev => { const { s, b } = pick(ev); return `<span class="sky" style="background:linear-gradient(${b[0]},${b[1]} 80%)"><svg viewBox="0 0 400 240" aria-hidden="true">${paint(b[2])}<g class="hero"><use href="#art-${s}" x="105" y="54" width="190" height="152"/></g></svg></span>`; },
     thumb: ev => { const { s, b } = pick(ev); return `<span class="thumb" style="background:linear-gradient(${b[0]},${b[1]})"><svg viewBox="-12 -12 224 184" aria-hidden="true"><use href="#art-${s}" width="200" height="160"/></svg></span>`; },
+    // For the 3D flight: the drawing alone, and the country it stands in with its ground at the horizon.
+    cut: (ev, style) => `<svg viewBox="0 0 200 160" style="${style}" aria-hidden="true"><use href="#art-${pick(ev).s}" width="200" height="160"/></svg>`,
+    land: ev => { const { key, b } = pick(ev), g = GROUND[key]; return { key: String(key), html: `<div class="land" style="background:linear-gradient(${b[0]},${b[1]} var(--hz),${g} var(--hz),color-mix(in srgb,${g} 76%,#000))"><div class="far"><svg viewBox="0 0 400 240" aria-hidden="true">${paint(b[2])}</svg></div></div>` }; },
     names: Object.keys(S), picks: PICK
   };
 })();
